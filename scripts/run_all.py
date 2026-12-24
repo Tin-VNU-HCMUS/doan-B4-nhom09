@@ -305,7 +305,7 @@ def luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs):
     base_seed = int(config["seed"])
     x0 = tao_diem_khoi_tao(
         target_case["dim"],
-        base_seed,
+        base_seed + 1000,
         target_case["init_scale"],
         rotate_Q=target_case["rotate_Q"],
     )
@@ -377,13 +377,13 @@ def chay_chinh():
         for case in cases:
             prob = case["problem"]
             for s in range(num_seeds):
-                run_seed = base_seed + s
+                run_seed = base_seed + 1000 + s
                 x0 = tao_diem_khoi_tao(
                     case["dim"],
                     run_seed,
                     case["init_scale"],
                     rotate_Q=case["rotate_Q"],
-                )
+            )
                 for opt_name, opt_fn in optimizers.items():
                     opt_cfg = config["optimizers"][opt_name]
                     eps_val = opt_cfg.get("eps", "")
