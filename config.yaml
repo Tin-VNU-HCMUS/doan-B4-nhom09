@@ -1,0 +1,81 @@
+# === CAU HINH CHUNG ===
+seed: 42
+num_seeds: 10
+dtype_main: float64          # Kieu du lieu chinh (va tinh nghiem doi chung)
+dtype_compare: float32       # Kieu du lieu doi chieu do chinh xac so
+max_iter: 2000
+tol_rel: 1.0e-3
+diverge_factor: 1.0e6        # Nguong phat hien phan ky: rel_err > diverge_factor
+init_scale: 1.0              # Do lon khoi tao mac dinh (nhan vector chuan tac)
+record_history: false        # Bat khi can ve quy dao / chan doan theo toa do
+
+# === DUONG DAN TUONG DOI ===
+paths:
+  results_dir: results
+  ket_qua_csv: results/ket_qua.csv
+  figures_dir: results/figures
+  tables_dir: results/tables
+  run_log: results/run_log.txt
+
+# === PHU TRACH PHUONG AN (khop report/phan_cong.md) ===
+owners:
+  sgd: "Nguyen Ngoc Thuy Tram"
+  adagrad: "Tran Thai Toan"
+  rmsprop: "Le My Tai"
+  adam: "Bui Thanh Tin"
+
+# === CAU HINH NGHIEM DOI CHUNG ===
+reference:
+  ftol: 0.0                  # De 0.0 de L-BFGS-B dung theo gtol
+  gtol: 1.0e-12
+  max_iter: 1000
+
+# === THAM SO 4 THUAT TOAN ===
+optimizers:
+  sgd:                       # Phu trach: Tram
+    lr: null
+  adagrad:                   # Phu trach: Toan
+    lr: 0.1
+    eps: 1.0e-8
+  rmsprop:                   # Phu trach: Tai
+    lr: null
+    rho: 0.9                 # Tham so RMSProp
+    eps: 1.0e-8              # Tham so epsilon
+  adam:                      # Phu trach: Tin
+    lr: null
+    beta1: 0.9               # Momen bac nhat
+    beta2: 0.999             # Momen bac hai
+    eps: 1.0e-8              # Tham so epsilon
+
+# === THAM SO 3 HO BAI TOAN ===
+problems:
+  quadratic:
+    dim: 64
+    condition_numbers: [1, 100, 1000]     # kappa(A)
+    rotation_angles_deg: [0, 15, 30, 45]  # Goc xoay truc giao (thi nghiem nghich 1)
+    rotation_mode: givens                 # "givens" (dung angle_deg) | "random_orthogonal" (QR)
+    rotate_init_and_ref: true             # Xoay dong thoi x0 va x_star de giu nguyen hinh hoc
+  logistic:
+    n_samples: 1000
+    dim: 64
+    sparsities: [0.80, 0.95]              # Ti le phan tu bang 0
+    l2_reg: 0.01
+  tiny_gradient:
+    dim: 64
+    deltas: [1.0e-6, 1.0e-8]              # Do cong nho
+    n_small_coords: 32
+    grad_threshold: 1.0e-6                # Nguong theo doi gradient nho keo dai
+
+# === THI NGHIEM NGHICH 2 (CA SGD - muc 4.3) ===
+sgd_counterexample:
+  dim: 64
+  c_values: [0.9, 1.1]
+  init_scale_min: 1.0e-2
+  init_scale_max: 1.0e2
+
+# === THI NGHIEM PHU & THONG KE ===
+epsilon_sweep: [1.0e-10, 1.0e-8, 1.0e-6, 1.0e-4]
+complexity_dims: [64, 128, 256, 512]
+bootstrap:
+  n_resamples: 2000
+  confidence: 0.95

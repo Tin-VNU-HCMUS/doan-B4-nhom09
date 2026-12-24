@@ -1,0 +1,8 @@
+[SKIP] Optimizer 'sgd': lr is null in config.yaml.
+[OK] Loaded optimizer 'adagrad' from src.optimizers.adagrad.
+[SKIP] Optimizer 'rmsprop': lr is null in config.yaml.
+[SKIP] Optimizer 'adam': lr is null in config.yaml.
+[OK] Wrote results/tables/reference_check.csv (10 problems).
+[OK] Wrote results/ket_qua.csv (100 rows).
+[SKIP] matplotlib not installed; skipping quick figure generation.
+[DONE] Total runtime: 12.207s
