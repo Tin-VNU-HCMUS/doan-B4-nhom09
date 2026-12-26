@@ -1,0 +1,2 @@
+phuong_an,nguoi_phu_trach,so_cau_hinh,ti_le_hoi_tu_tb,vong_lap_co_chan_tb,thoi_gian_tb_ms,bo_nho_dinh_tb_kb,truong_hop_manh_nhat,truong_hop_yeu_nhat
+adagrad,Tran Thai Toan,11,38.18%,1691.4,55.504,9.36,"logit_n1000_d64_sp95 (conv=9/10, steps=1092.3, med_err=9.98e-04)","sgd_ce_d64 (conv=0/10, steps=2000.0, med_err=8.57e-01)"
