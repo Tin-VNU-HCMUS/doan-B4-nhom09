@@ -8,7 +8,7 @@ from typing import Any, Dict, Optional, Sequence
 
 import numpy as np
 
-TRANG_THAI = ("converged", "max_iter", "diverged", "numerical_eror")
+TRANG_THAI = ("converged", "max_iter", "diverged", "numerical_error")
 _MODES = ("gd", "sgd")
 
 def gd_max_stable_step(lam_max: float) -> float:
