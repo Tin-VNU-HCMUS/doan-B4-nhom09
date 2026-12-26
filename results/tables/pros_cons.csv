@@ -1,5 +1,5 @@
 phuong_an,nguoi_phu_trach,so_cau_hinh,ti_le_hoi_tu_tb,vong_lap_co_chan_tb,thoi_gian_tb_ms,bo_nho_dinh_tb_kb,truong_hop_manh_nhat,truong_hop_yeu_nhat
-adagrad,Tran Thai Toan,11,38.18%,1691.4,45.585,9.38,"logit_n1000_d64_sp95 (conv=9/10, steps=1092.3, med_err=9.98e-04)","sgd_ce_d64 (conv=0/10, steps=2000.0, med_err=8.57e-01)"
-adam,Bui Thanh Tin,11,100.00%,405.2,13.356,12.18,"tiny_d64_delta1e-08 (conv=10/10, steps=121.9, med_err=9.54e-04)","quad_d64_k1000_ang45 (conv=10/10, steps=1024.7, med_err=9.96e-04)"
-rmsprop,Le My Tai,11,35.45%,1462.5,47.026,9.88,"tiny_d64_delta1e-06 (conv=10/10, steps=346.7, med_err=9.17e-04)","sgd_ce_d64 (conv=0/10, steps=2000.0, med_err=6.90e-01)"
-sgd,Nguyen Ngoc Thuy Tram,11,45.45%,1118.1,20.683,7.87,"quad_d64_k1_ang0 (conv=10/10, steps=1.0, med_err=5.53e-17)","tiny_d64_delta1e-08 (conv=0/10, steps=2000.0, med_err=1.00e+00)"
+adagrad,Tran Thai Toan,11,38.18%,1691.4,25.839,9.35,"logit_n1000_d64_sp95 (conv=9/10, steps=1092.3, med_err=9.98e-04)","sgd_ce_d64 (conv=0/10, steps=2000.0, med_err=8.57e-01)"
+adam,Bui Thanh Tin,11,100.00%,405.2,7.368,12.06,"tiny_d64_delta1e-08 (conv=10/10, steps=121.9, med_err=9.54e-04)","quad_d64_k1000_ang45 (conv=10/10, steps=1024.7, med_err=9.96e-04)"
+rmsprop,Le My Tai,11,35.45%,1462.5,25.165,9.63,"tiny_d64_delta1e-06 (conv=10/10, steps=346.7, med_err=9.17e-04)","sgd_ce_d64 (conv=0/10, steps=2000.0, med_err=6.90e-01)"
+sgd,Nguyen Ngoc Thuy Tram,11,45.45%,1118.1,13.352,7.75,"quad_d64_k1_ang0 (conv=10/10, steps=1.0, med_err=5.53e-17)","tiny_d64_delta1e-08 (conv=0/10, steps=2000.0, med_err=1.00e+00)"

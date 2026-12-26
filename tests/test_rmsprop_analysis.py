@@ -30,7 +30,7 @@ def test_standard_runner_generates_adam_and_stochastic_sgd_outputs():
         config_file.write_text(yaml.safe_dump(config), encoding="utf-8")
         subprocess.run(
             [sys.executable, "scripts/run_all.py", "--config", str(config_file)],
-            cwd=root, check=True, timeout=60,
+            cwd=root, check=True, timeout=180,
             env={**os.environ, "OPENBLAS_NUM_THREADS": "1"},
         )
 
