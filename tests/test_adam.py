@@ -1,6 +1,4 @@
 """Kiem thu cho thuat toan Adam (tinh tay 2 buoc + tinh chat co ban).
-
-Phu trach: Bui Thanh Tin (Nhom 09 - De tai B4).
 """
 
 import unittest
@@ -34,7 +32,7 @@ class TestAdam(unittest.TestCase):
         }
 
     def test_hand_calculated_two_steps_float64_and_float32(self):
-        """Kiem chung 2 buoc cap nhat Adam bang phep tinh tay (STT 02 - muc 2.3).
+        """Kiem chung 2 buoc cap nhat Adam bang phep tinh tay.
 
         Voi x0 = [2.0, -1.0], lr = 0.1, beta1 = 0.5, beta2 = 0.75, eps = 0.5:
         Buoc t = 1:

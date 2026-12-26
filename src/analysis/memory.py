@@ -198,9 +198,9 @@ def _build_memory_run_config(
 
     if mode == "fixed_steps":
         run_cfg["max_iter"] = int(fixed_steps)
-        run_cfg["tol_rel"] = -1.0
+        run_cfg["tol_rel"] = 0.0
         run_cfg["stop_on_tol"] = False
-        run_cfg["diverge_factor"] = float("inf")
+        run_cfg["diverge_factor"] = 1.0e30
     elif mode == "time_to_tol":
         run_cfg["stop_on_tol"] = True
     else:

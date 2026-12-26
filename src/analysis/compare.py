@@ -1,10 +1,9 @@
 """Tong hop ket qua so sanh, bang uu nhuoc diem (B2) va bang quyet dinh (B3 - decision.csv).
 
-Nguyen tac (muc 6.2 ke hoach):
+Nguyen tac:
 - Khong dien truoc thuat toan chien thang.
 - Moi dong quyet dinh deu duoc rut ra truc tiep tu so lieu trong results/ket_qua.csv.
 
-Phu trach: Bui Thanh Tin (Nhom 09 - De tai B4).
 """
 
 import argparse
@@ -123,7 +122,7 @@ def _chon_thuat_toan_tot_nhat(candidates):
 
 
 def tao_bang_quyet_dinh(rows, max_iter=2000):
-    """Xay dung bang quyet dinh (B3 - decision.csv) gom 5 dong theo muc 6.2.
+    """Xay dung bang quyet dinh (B3 - decision.csv).
 
     Moi dong gan voi mot dac tinh so hoc do duoc va bang chung truc tiep tu ket_qua.csv.
     """

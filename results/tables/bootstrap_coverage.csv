@@ -1,0 +1,4 @@
+model,true_difference,n_pairs,trials,n_resamples,nominal_confidence,observed_coverage,monte_carlo_se,mean_interval_width
+paired_normal,1.0,5,1000,2000,0.95,0.844,0.011474493452871897,2.0321123839628585
+paired_normal,1.0,10,1000,2000,0.95,0.898,0.009570579919733181,1.5914683093710287
+paired_normal,1.0,30,1000,2000,0.95,0.931,0.008014923580421711,0.9852774183408033

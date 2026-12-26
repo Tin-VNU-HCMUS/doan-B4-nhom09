@@ -1,4 +1,4 @@
-"""Thi nghiem thuan cho Adam: Hessian duong cheo co so dieu kien lon (muc 4.1).
+"""Thi nghiem thuan cho Adam: Hessian duong cheo co so dieu kien lon.
 
 Muc tieu:
 - Khao sat hanh vi cua Adam tren bai toan bac hai Hessian cheo voi cac muc kappa(A).
@@ -6,8 +6,6 @@ Muc tieu:
 - Cung cap ham hieu chinh buoc hoc (lr) cho Adam tren tap hat giong tach roi
   (cung ngan sach lua chon voi RMSProp, tranh ro ri du lieu thi nghiem).
 - Ve quy dao 2D minh hoa cho truong hop A = diag(1, 1000).
-
-Phu trach: Bui Thanh Tin (Nhom 09 - De tai B4).
 """
 
 import argparse
