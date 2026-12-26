@@ -22,7 +22,7 @@ from src.problems.quadratic import (
 from src.problems.logistic import tao_bai_toan_logistic
 from src.problems.tiny_gradient import tao_bai_toan_gradient_nho
 from src.experiments.epsilon_sweep import calibrate_rmsprop
-from src.experiments.numerical_analysis import run_analysis
+from src.experiments.numerical_analysis import case_config, run_analysis
 
 CSV_COLUMNS = [
     "phuong_an",
@@ -38,6 +38,8 @@ CSV_COLUMNS = [
     "nguoi_phu_trach",
     "config_id",
     "epsilon",
+    "lr",
+    "gradient_mode",
 ]
 
 OPTIMIZER_ORDER = ["sgd", "adagrad", "rmsprop", "adam"]
@@ -313,6 +315,31 @@ def tao_diem_khoi_tao(dim, run_seed, init_scale, rotate_Q=None):
     return x0
 
 
+def tao_dau_vao(case, config, run_seed):
+    prob = case["problem"]
+    if case.get("is_stochastic_ce", False):
+        x0 = tao_diem_khoi_tao_lech_thang(
+            prob["x_ref"],
+            scale_min=case["scale_min"],
+            scale_max=case["scale_max"],
+            seed=run_seed,
+        )
+        batch_indices = tao_chuoi_chi_so_lo(
+            n_components=prob["n_components"],
+            max_iter=int(config["max_iter"]),
+            seed=run_seed,
+        )
+    else:
+        x0 = tao_diem_khoi_tao(
+            case["dim"],
+            run_seed,
+            case["init_scale"],
+            rotate_Q=case["rotate_Q"],
+        )
+        batch_indices = None
+    return x0, batch_indices
+
+
 def chay_mot_lan(opt_fn, problem, x0, config, run_seed, batch_indices=None):
     kw = dict(
         objective=problem,
@@ -360,7 +387,7 @@ def luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs):
         return
     target_case = max(diag_cases, key=lambda c: c["problem"]["kappa"])
 
-    plot_cfg = dict(config)
+    plot_cfg = dict(case_config(target_case, config))
     plot_cfg["record_history"] = True
     base_seed = int(config["seed"])
     x0 = tao_diem_khoi_tao(
@@ -371,7 +398,7 @@ def luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs):
     )
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    for opt_name, opt_fn in optimizers.items():
+    for opt_fn in optimizers.values():
         res = opt_fn(
             objective=target_case["problem"],
             x0=x0,
@@ -382,7 +409,7 @@ def luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs):
         hist = res.get("history")
         if hist is None:
             continue
-        ax.semilogy(hist["iter"], hist["rel_err"], label=opt_name.upper())
+        ax.semilogy(hist["iter"], hist["rel_err"], label=res["optimizer"].upper())
 
     ax.axhline(float(config["tol_rel"]), color="gray", linestyle="--", linewidth=1, label=f"tol={config['tol_rel']}")
     ax.set_xlabel("Iteration")
@@ -444,33 +471,15 @@ def chay_chinh():
     else:
         for case in cases:
             prob = case["problem"]
+            settings = case_config(case, config)
             for s in range(num_seeds):
                 run_seed = base_seed + 1000 + s
-                if case.get("is_stochastic_ce", False):
-                    x0 = tao_diem_khoi_tao_lech_thang(
-                        prob["x_ref"],
-                        scale_min=case["scale_min"],
-                        scale_max=case["scale_max"],
-                        seed=run_seed,
-                    )
-                    batch_indices = tao_chuoi_chi_so_lo(
-                        n_components=prob["n_components"],
-                        max_iter=int(config["max_iter"]),
-                        seed=run_seed,
-                    )
-                else:
-                    x0 = tao_diem_khoi_tao(
-                        case["dim"],
-                        run_seed,
-                        case["init_scale"],
-                        rotate_Q=case["rotate_Q"],
-                    )
-                    batch_indices = None
+                x0, batch_indices = tao_dau_vao(case, config, run_seed)
                 for opt_name, opt_fn in optimizers.items():
-                    opt_cfg = config["optimizers"][opt_name]
+                    opt_cfg = settings["optimizers"][opt_name]
                     eps_val = opt_cfg.get("eps", "")
                     res, peak_bytes = chay_mot_lan(
-                        opt_fn, prob, x0, config, run_seed, batch_indices=batch_indices
+                        opt_fn, prob, x0, settings, run_seed, batch_indices=batch_indices
                     )
                     rows.append(
                         {
@@ -487,6 +496,8 @@ def chay_chinh():
                             "nguoi_phu_trach": owners.get(opt_name, ""),
                             "config_id": case["config_id"],
                             "epsilon": eps_val,
+                            "lr": opt_cfg["lr"],
+                            "gradient_mode": "stochastic" if batch_indices is not None else "full",
                         }
                     )
 
@@ -495,7 +506,7 @@ def chay_chinh():
 
     luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs)
     if rows and "epsilon_sweep" in config and "bootstrap" in config:
-        run_analysis(cases, ref_rows, optimizers, config, rows, tao_diem_khoi_tao, tables_dir, figures_dir, ghi_csv, logs)
+        run_analysis(cases, ref_rows, optimizers, config, rows, tao_diem_khoi_tao, tao_dau_vao, tables_dir, figures_dir, ghi_csv, logs)
 
     total_s = time.perf_counter() - t_start
     logs.append(f"[DONE] Total runtime: {total_s:.3f}s")

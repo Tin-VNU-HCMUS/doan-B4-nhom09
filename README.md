@@ -86,7 +86,7 @@ Trên Linux hoặc macOS, kích hoạt môi trường bằng `source venv/bin/ac
 python scripts/run_all.py --config config.yaml
 ```
 
-Lệnh trên sinh lại toàn bộ thư mục `results/` từ đầu (bảng gốc `results/ket_qua.csv`, các bảng phụ trong `results/tables/`, các hình trong `results/figures/` và nhật ký `results/run_log.txt`). Chương trình không truy cập mạng và không dùng đường dẫn tuyệt đối.
+Lệnh trên chạy bốn thuật toán và ghi bảng gốc, bảng phân tích, hình và nhật ký theo mục `paths` trong `config.yaml`. Chương trình chạy ngoại tuyến. Các thí nghiệm riêng bên dưới có lệnh tái lập riêng.
 
 Chạy riêng các mô-đun khảo sát của Adam (nếu cần kiểm tra độc lập):
 
@@ -102,7 +102,7 @@ python -m src.analysis.compare
 python -m pytest -q
 ```
 
-*(Sau khi thêm cấu hình `pythonpath = .` vào `pytest.ini`, có thể chạy trực tiếp bằng `pytest -q` từ thư mục gốc.)*
+Có thể chạy trực tiếp `pytest -q` từ thư mục gốc.
 
 ## Cau truc thu muc
 
@@ -192,7 +192,8 @@ Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư m
 | Hiệu chỉnh `lr` cho Adam (hạt giống tách rời) | `results/tables/adam_calibration.csv` | `lr = 0.3` hội tụ `21/21` cấu hình, trung bình `122.5` bước (`median_rel_err = 9.794e-04`) |
 | Thí nghiệm nghịch 1 — Hessian xoay ($\kappa = 1000$, Adam `lr = 0.3`) | `results/tables/adam_weakness_rotation.csv`, `results/figures/H2_hessian_rotation_trajectory.png` | Tại $\theta = 0^\circ$ ($r_{\mathrm{off}} = 0$): ~122 bước; tại $\theta = 15^\circ$ ($r_{\mathrm{off}} = 0.351$): ~500–684 bước dù $\kappa(A)$ không đổi |
 | Thí nghiệm nghịch 2 — Ca tổng hữu hạn đẳng hướng ($c_i \in \{0.9, 1.1\}$, Adam `lr = 0.3`) | `results/tables/adam_weakness_sgd_ce.csv` | Adam cần ~945–959 bước để đạt $\tau = 10^{-3}$ (đối chiếu lý thuyết SGD $\eta = 1$ co $0.1\times$/bước, đạt ngưỡng sau 3 bước) |
-| Bảng tổng hợp 4 thuật toán (`B1`, `B2`, `B3`) | `results/ket_qua.csv`, `results/tables/decision.csv`, `results/tables/pros_cons.csv` | Hiện mới có số liệu chạy `adagrad` (`110` dòng trong `ket_qua.csv`); sẽ cập nhật đầy đủ cả 4 thuật toán sau khi tích hợp `sgd.py` và chạy lại `run_all.py` |
+| Thực nghiệm chung | `results/ket_qua.csv`, `results/tables/summary.csv` | 440 lượt gồm bốn thuật toán, 11 cấu hình và 10 seed. |
+| Khảo sát ε, gradient nhỏ và bất định | `results/tables/epsilon_summary.csv`, `precision_errors.csv`, `bootstrap_adam_sgd.csv` và các hình H5, H6, H8 | Bảng và hình nguồn cho notebook và báo cáo. |
 
 ## Moi truong va han che da biet
 
@@ -202,12 +203,12 @@ Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư m
 |---|---|
 | Phiên bản Python | Python 3.13.5 |
 | Hệ điều hành | Windows 11 (CPU) |
-| Thời gian chạy `scripts/run_all.py` đã đo | `50.625` giây (bản ghi hiện tại trong `results/run_log.txt`; mục tiêu bản đầy đủ 4 thuật toán dưới 12 phút, giới hạn chính thức dưới 15 phút trên CPU) |
-| Thời gian chạy `python -m pytest -q` | `0.98` giây (11 passed, 4 subtests passed; giới hạn dưới 3 phút) |
+| Thời gian chạy `scripts/run_all.py` | Xem [nhật ký chạy](results/run_log.txt). |
+| Kiểm thử | 12 bài kiểm thử đạt, gồm kiểm thử tích hợp lệnh chạy chuẩn. |
 | Hạt giống cơ sở (`seed`) | `42` (10 hạt giống thực nghiệm `1042..1051`, đọc từ `config.yaml`) |
 
 ### Hạn chế đã biết
 
 1. **Tính không xác định của thời gian và bộ nhớ:** Kết quả số học (`sai_so`, `so_vong_lap`, `trang_thai`) hoàn toàn xác định giữa hai lần chạy cùng `config.yaml`, nhưng `thoi_gian_s` và `bo_nho_byte` phụ thuộc trạng thái hệ điều hành/CPU nên được báo cáo dưới dạng trung bình kèm độ phân tán trên nhiều hạt giống.
 2. **Dữ liệu tổng hợp có kiểm soát:** Các bài toán được thiết kế để cô lập từng đặc tính số học ($\kappa(A)$, $r_{\mathrm{off}}$, độ thưa, $\delta$), chưa phản ánh đầy đủ bề mặt mất mát phi lồi của mạng học sâu nhiều lớp.
-3. **Trạng thái tích hợp hiện tại:** Các mô-đun của SGD (`sgd.py`, `benchmark.py`, `complexity.py`, `memory.py`) đang chờ hợp nhất vào nhánh chính để sinh bảng so sánh đủ 4 thuật toán qua một lệnh `run_all.py`.
+3. **Phạm vi so sánh:** H8 dùng chuỗi lô chung trong ca tổng hữu hạn. Các ca dùng gradient đầy đủ có bảng Adam–GD riêng. Bước học của từng lượt được ghi trong `results/ket_qua.csv`.

@@ -1,11 +1,55 @@
+import csv
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
+import yaml
 
 from src.analysis.bootstrap import descriptive_summary, paired_intervals
 from src.analysis.diagnostics import coordinate_diagnostics
 from src.analysis.errors import compare_precision
 from src.optimizers.rmsprop import optimize
+
+
+def test_standard_runner_generates_adam_and_stochastic_sgd_outputs():
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
+    config.update(num_seeds=5, max_iter=5)
+    config["bootstrap"].update(n_resamples=20, coverage_trials=0)
+    with TemporaryDirectory(dir=root) as temp:
+        output = Path(temp)
+        config["paths"] = {
+            key: str(output.relative_to(root) / Path(value).relative_to("results"))
+            for key, value in config["paths"].items()
+        }
+        config_file = output / "config.yaml"
+        config_file.write_text(yaml.safe_dump(config), encoding="utf-8")
+        subprocess.run(
+            [sys.executable, "scripts/run_all.py", "--config", str(config_file)],
+            cwd=root, check=True, timeout=60,
+            env={**os.environ, "OPENBLAS_NUM_THREADS": "1"},
+        )
+
+        def read_csv(path):
+            with (output / path).open(encoding="utf-8", newline="") as f:
+                return list(csv.DictReader(f))
+
+        runs = read_csv("ket_qua.csv")
+        assert {row["phuong_an"] for row in runs} == {"adam", "sgd", "adagrad", "rmsprop"}
+        stochastic = {row["config_id"] for row in runs if row["gradient_mode"] == "stochastic"}
+        assert len(stochastic) == 1
+        h8 = read_csv("tables/bootstrap_adam_sgd.csv")
+        assert {row["config_id"] for row in h8} == stochastic
+        assert h8[0]["status"] == "ok" and h8[0]["n_pairs"] == "5"
+        gd = read_csv("tables/bootstrap_adam_gd.csv")
+        assert gd and all(row["second"] == "gd" and row["config_id"] not in stochastic for row in gd)
+        assert (output / "figures/H8_bootstrap_adam_sgd.png").is_file()
+        for path in ("tables/epsilon_sweep.csv", "tables/tiny_gradient_streaks.csv"):
+            assert {row["phuong_an"] for row in read_csv(path)} == {"adam", "rmsprop"}
 
 
 class RmspropTests(unittest.TestCase):

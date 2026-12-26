@@ -30,25 +30,25 @@ def plot_epsilon(plt, summary, figures_dir):
 
 
 def plot_diagnostics(plt, rows, figures_dir):
-    cases = sorted({row["config_id"] for row in rows})
+    cases = sorted({(row["config_id"], row["phuong_an"]) for row in rows})
     figure, axes = plt.subplots(len(cases), 4, figsize=(14, 3 * len(cases)), squeeze=False, layout="constrained")
     metrics = {
         "abs_gradient_before": "|Gradient| trước bước", "abs_update_realized": "|Bước thực tế|",
         "abs_error_after": "|Sai số tọa độ| sau bước", "sqrt_v_over_epsilon": "√v / ε",
     }
-    for i, case in enumerate(cases):
+    for i, (case, method) in enumerate(cases):
         for j, (metric, title) in enumerate(metrics.items()):
             ax = axes[i, j]
             for key, label in (("normal", "Độ cong 1"), ("small", "Độ cong δ")):
                 by_iteration = {}
                 for row in rows:
-                    if row["config_id"] == case and row["group"] == key:
+                    if row["config_id"] == case and row["phuong_an"] == method and row["group"] == key:
                         by_iteration.setdefault(row["iteration"], []).append(row[metric])
                 iterations = sorted(by_iteration)
                 medians = [max(np.median(by_iteration[t]), 1e-20) for t in iterations]
                 if iterations:
                     ax.loglog(iterations, medians, label=label, linewidth=1.4)
-            ax.set_title(f"{title} · δ={case.split('delta')[-1]}", fontsize=10)
+            ax.set_title(f"{method.upper()} | {title} · δ={case.split('delta')[-1]}", fontsize=10)
             ax.set_xlabel("Vòng lặp")
             ax.grid(alpha=0.25)
         axes[i, 3].axhline(1, color="gray", linestyle=":")
@@ -67,7 +67,12 @@ def plot_intervals(plt, rows, target):
     ax.scatter([row["mean_diff"] for row in valid], indices, s=24)
     ax.set_yticks(indices, [row["config_id"] for row in valid])
     ax.invert_yaxis()
-    ax.axvline(0, color="gray", linestyle="--")
+    if len(valid) == 1:
+        low, high = valid[0]["ci_low"], valid[0]["ci_high"]
+        margin = max(1, 0.3 * (high - low))
+        ax.set_xlim(low - margin, high + margin)
+    if len(valid) > 1 or ax.get_xlim()[0] <= 0 <= ax.get_xlim()[1]:
+        ax.axvline(0, color="gray", linestyle="--")
     first, second = valid[0]["first"].upper(), valid[0]["second"].upper()
     ax.set_xlabel(f"Số bước có chặn: {first} − {second}")
     ax.set_title(f"Khoảng tin cậy bootstrap ghép cặp {valid[0]['confidence']:.0%}")

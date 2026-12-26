@@ -1,0 +1,12 @@
+config_id,first,second,n_pairs,unpaired_first,unpaired_second,mean_diff,ci_low,ci_high,confidence,budget,n_resamples,status,first_convergence_rate,second_convergence_rate
+logit_n1000_d64_sp80,rmsprop,adagrad,10,0,0,812.8,575.1850000000001,1032.7524999999998,0.95,2000,2000,ok,0.0,0.9
+logit_n1000_d64_sp95,rmsprop,adagrad,10,0,0,907.7,650.0675000000001,1108.52,0.95,2000,2000,ok,0.0,0.9
+quad_d64_k1000_ang0,rmsprop,adagrad,10,0,0,-113.5,-522.9124999999999,294.7099999999999,0.95,2000,2000,ok,0.4,0.8
+quad_d64_k1000_ang15,rmsprop,adagrad,10,0,0,0.0,0.0,0.0,0.95,2000,2000,ok,0.0,0.0
+quad_d64_k1000_ang30,rmsprop,adagrad,10,0,0,0.0,0.0,0.0,0.95,2000,2000,ok,0.0,0.0
+quad_d64_k1000_ang45,rmsprop,adagrad,10,0,0,0.0,0.0,0.0,0.95,2000,2000,ok,0.0,0.0
+quad_d64_k100_ang0,rmsprop,adagrad,10,0,0,-438.7,-887.1574999999999,52.1,0.95,2000,2000,ok,0.6,0.8
+quad_d64_k1_ang0,rmsprop,adagrad,10,0,0,-931.1,-1235.6074999999998,-572.49,0.95,2000,2000,ok,0.9,0.8
+sgd_ce_d64,rmsprop,adagrad,10,0,0,0.0,0.0,0.0,0.95,2000,2000,ok,0.0,0.0
+tiny_d64_delta1e-06,rmsprop,adagrad,10,0,0,-1653.3,-1675.9025000000001,-1629.2975,0.95,2000,2000,ok,1.0,0.0
+tiny_d64_delta1e-08,rmsprop,adagrad,10,0,0,-1101.0,-1138.8075,-1057.795,0.95,2000,2000,ok,1.0,0.0

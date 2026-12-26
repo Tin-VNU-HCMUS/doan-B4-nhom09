@@ -1,0 +1,2 @@
+config_id,first,second,n_pairs,unpaired_first,unpaired_second,mean_diff,ci_low,ci_high,confidence,budget,n_resamples,status,first_convergence_rate,second_convergence_rate
+sgd_ce_d64,adam,sgd,10,0,0,948.0,945.5,950.6,0.95,2000,2000,ok,1.0,1.0

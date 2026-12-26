@@ -1,8 +1,18 @@
-[SKIP] Optimizer 'sgd': lr is null in config.yaml.
+[OK] Loaded optimizer 'sgd' (toi_uu) from src.optimizers.sgd.
 [OK] Loaded optimizer 'adagrad' (toi_uu) from src.optimizers.adagrad.
-[SKIP] Optimizer 'rmsprop': lr is null in config.yaml.
-[SKIP] Optimizer 'adam': lr is null in config.yaml.
+[OK] Loaded optimizer 'rmsprop' (toi_uu) from src.optimizers.rmsprop.
+[OK] Loaded optimizer 'adam' (toi_uu) from src.optimizers.adam.
 [OK] Wrote results/tables/reference_check.csv (11 problems).
-[OK] Wrote results/ket_qua.csv (110 rows).
-[SKIP] matplotlib not installed; skipping quick figure generation.
-[DONE] Total runtime: 50.625s
+[OK] Wrote results/ket_qua.csv (440 rows).
+[OK] Saved figure results/figures/H1_quadratic_diag_error.png.
+[OK] summary.csv (44 rows).
+[OK] epsilon_sweep.csv (160 rows).
+[OK] epsilon_summary.csv (16 rows).
+[OK] precision_errors.csv (440 rows).
+[OK] tiny_gradient_diagnostics.csv (10752 rows).
+[OK] tiny_gradient_streaks.csv (256 rows).
+[OK] bootstrap_adam_gd.csv (10 rows).
+[OK] bootstrap_adam_sgd.csv (1 rows).
+[OK] bootstrap_rmsprop_adagrad.csv (11 rows).
+[OK] bootstrap_coverage.csv (3 rows).
+[DONE] Total runtime: 89.909s

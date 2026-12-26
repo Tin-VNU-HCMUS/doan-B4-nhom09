@@ -33,7 +33,8 @@ reference:
 # === THAM SO 4 THUAT TOAN ===
 optimizers:
   sgd:                       # Phu trach: Tram
-    lr: null
+    lr: 1.0                  # SGD: finite-sum counterexample
+    full_batch_lr: curvature # GD: select from curvature
   adagrad:                   # Phu trach: Toan
     lr: 0.1                  # Tam thoi; can chon lai tren hat giong rieng cung ngan sach voi 3 thuat toan con lai
     eps: 1.0e-8
@@ -42,7 +43,7 @@ optimizers:
     rho: 0.9                 # Tham so RMSProp
     eps: 1.0e-8              # Tham so epsilon
   adam:                      # Phu trach: Tin
-    lr: null
+    lr: 0.3                  # Adam calibration table
     beta1: 0.9               # Momen bac nhat
     beta2: 0.999             # Momen bac hai
     eps: 1.0e-8              # Tham so epsilon
