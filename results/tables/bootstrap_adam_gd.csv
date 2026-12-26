@@ -1,0 +1,11 @@
+config_id,first,second,n_pairs,unpaired_first,unpaired_second,mean_diff,ci_low,ci_high,confidence,budget,n_resamples,status,first_convergence_rate,second_convergence_rate
+logit_n1000_d64_sp80,adam,gd,10,0,0,107.3,105.9,108.5,0.95,2000,2000,ok,1.0,1.0
+logit_n1000_d64_sp95,adam,gd,10,0,0,112.2,111.2,113.2,0.95,2000,2000,ok,1.0,1.0
+quad_d64_k1000_ang0,adam,gd,10,0,0,-1877.4,-1878.4,-1876.5,0.95,2000,2000,ok,1.0,0.0
+quad_d64_k1000_ang15,adam,gd,10,0,0,-1325.7,-1389.7,-1252.1975,0.95,2000,2000,ok,1.0,0.0
+quad_d64_k1000_ang30,adam,gd,10,0,0,-1053.3,-1129.1125,-975.29,0.95,2000,2000,ok,1.0,0.0
+quad_d64_k1000_ang45,adam,gd,10,0,0,-975.3,-1079.7025,-847.4925000000001,0.95,2000,2000,ok,1.0,0.0
+quad_d64_k100_ang0,adam,gd,10,0,0,-143.6,-151.6025,-134.4,0.95,2000,2000,ok,1.0,1.0
+quad_d64_k1_ang0,adam,gd,10,0,0,121.6,120.7,122.5,0.95,2000,2000,ok,1.0,1.0
+tiny_d64_delta1e-06,adam,gd,10,0,0,-1877.5,-1878.6,-1876.5,0.95,2000,2000,ok,1.0,0.0
+tiny_d64_delta1e-08,adam,gd,10,0,0,-1878.1,-1878.8,-1877.3,0.95,2000,2000,ok,1.0,0.0

@@ -1,5 +1,7 @@
 """Sinh bảng và hình cho phần sai số và bất định của đồ án."""
 
+import numpy as np
+
 from src.analysis.bootstrap import coverage_simulation, descriptive_summary, paired_intervals
 from src.analysis.diagnostics import coordinate_diagnostics
 from src.analysis.errors import compare_precision
@@ -7,21 +9,36 @@ from src.analysis.plots import plot_diagnostics, plot_epsilon, plot_intervals
 from src.experiments.epsilon_sweep import sweep_epsilon
 
 
-def precision_experiment(cases, references, optimizers, config, initial_point):
-    config_main = dict(config, dtype=config["dtype_main"], record_history=True)
-    config_compare = dict(config, dtype=config["dtype_compare"], record_history=True)
+def case_config(case, config):
+    """Select a stable full-gradient GD step from the curvature."""
+    params = config["optimizers"]
+    sgd = params.get("sgd", {})
+    if sgd.get("full_batch_lr") != "curvature" or case.get("is_stochastic_ce"):
+        return config
+    problem = case["problem"]
+    if "X" in problem:
+        # L2 logistic global Hessian upper bound.
+        bound = np.linalg.norm(problem["X"], ord=2) ** 2 / (4 * problem["n_samples"])
+        lr = 1 / (bound + problem["l2_reg"])
+    else:
+        lr = 2 / (problem["lambda_min"] + problem["lambda_max"])
+    return dict(config, optimizers={**params, "sgd": {**sgd, "lr": float(lr)}})
+
+
+def precision_experiment(cases, references, optimizers, config, make_run):
     base_seed = config["seed"] + 1000
     errors, diagnostics, streaks = [], [], []
     for case in cases:
-        if case.get("is_stochastic_ce"):
-            continue
         problem = case["problem"]
         ref_check = references[problem["name"]]
+        settings = case_config(case, config)
+        config_main = dict(settings, dtype=config["dtype_main"], record_history=True)
+        config_compare = dict(settings, dtype=config["dtype_compare"], record_history=True)
         for seed in range(base_seed, base_seed + config["num_seeds"]):
-            x0 = initial_point(case["dim"], seed, case["init_scale"], case["rotate_Q"])
+            x0, batches = make_run(case, config, seed)
             for name, optimize in optimizers.items():
-                main = optimize(problem, x0, config_main, seed)
-                compare = optimize(problem, x0, config_compare, seed)
+                main = optimize(problem, x0, config_main, seed, batch_indices=batches)
+                compare = optimize(problem, x0, config_compare, seed, batch_indices=batches)
                 info = {"config_id": case["config_id"], "phuong_an": name, "seed": seed}
                 measures = {}
                 histories = [main.get("history"), compare.get("history")]
@@ -36,7 +53,7 @@ def precision_experiment(cases, references, optimizers, config, initial_point):
                                      "max_precision_drift", "initial_precision_drift"), ""),
                     **measures,
                 })
-                if "small_idx" in problem and seed == base_seed and name == "rmsprop" and histories[0]:
+                if "small_idx" in problem and seed == base_seed and name in ("adam", "rmsprop") and histories[0]:
                     eps = config["optimizers"][name]["eps"]
                     rows, stats = coordinate_diagnostics(
                         main["history"], problem, eps, config["problems"]["tiny_gradient"]["grad_threshold"]
@@ -46,7 +63,7 @@ def precision_experiment(cases, references, optimizers, config, initial_point):
     return errors, diagnostics, streaks
 
 
-def run_analysis(cases, reference_rows, optimizers, config, rows, initial_point, tables_dir, figures_dir, write_csv, logs):
+def run_analysis(cases, reference_rows, optimizers, config, rows, initial_point, make_run, tables_dir, figures_dir, write_csv, logs):
     def save(name, data):
         if data:
             write_csv(tables_dir / f"{name}.csv", list(data[0]), data)
@@ -61,7 +78,7 @@ def run_analysis(cases, reference_rows, optimizers, config, rows, initial_point,
     save("epsilon_summary", sweep_summary)
 
     references = {row["bai_toan"]: row for row in reference_rows}
-    errors, diagnostics, streaks = precision_experiment(cases, references, optimizers, config, initial_point)
+    errors, diagnostics, streaks = precision_experiment(cases, references, optimizers, config, make_run)
     save("precision_errors", errors)
     save("tiny_gradient_diagnostics", diagnostics)
     save("tiny_gradient_streaks", streaks)
@@ -76,7 +93,16 @@ def run_analysis(cases, reference_rows, optimizers, config, rows, initial_point,
         if first not in optimizers or second not in optimizers:
             logs.append(f"[SKIP] {table}: requires {first} and {second}.")
             continue
-        ci = paired_intervals(rows, first, second, budget, bootstrap["n_resamples"], bootstrap["confidence"], config["seed"])
+        settings = (budget, bootstrap["n_resamples"], bootstrap["confidence"], config["seed"])
+        comparison_rows = rows
+        if second == "sgd":
+            comparison_rows = [row for row in rows if row["gradient_mode"] == "stochastic"]
+            full = [
+                {**row, "phuong_an": "gd" if row["phuong_an"] == "sgd" else row["phuong_an"]}
+                for row in rows if row["gradient_mode"] == "full"
+            ]
+            save("bootstrap_adam_gd", paired_intervals(full, first, "gd", *settings))
+        ci = paired_intervals(comparison_rows, first, second, *settings)
         save(table, ci)
         intervals[figure] = ci
     if bootstrap.get("coverage_trials"):

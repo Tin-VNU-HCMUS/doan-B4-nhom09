@@ -33,16 +33,17 @@ reference:
 # === THAM SO 4 THUAT TOAN ===
 optimizers:
   sgd:                       # Phu trach: Tram
-    lr: 0.0019               # On dinh tren kappa=1000 (< 2/1000 = 0.002)
+    lr: 1.0                  # SGD: finite-sum counterexample
+    full_batch_lr: curvature # GD: select from curvature
   adagrad:                   # Phu trach: Toan
-    lr: 0.1                  # Duoc chon tren hat giong rieng
+    lr: 0.1                  # Tam thoi; can chon lai tren hat giong rieng cung ngan sach voi 3 thuat toan con lai
     eps: 1.0e-8
   rmsprop:                   # Phu trach: Tai
     lr: 0.01                 # Duoc chon tren cac seed hieu chinh rieng
     rho: 0.9                 # Tham so RMSProp
     eps: 1.0e-8              # Tham so epsilon
   adam:                      # Phu trach: Tin
-    lr: 0.3                  # Duoc chon tren tap seed hieu chinh rieng (adam_calibration.csv)
+    lr: 0.3                  # Adam calibration table
     beta1: 0.9               # Momen bac nhat
     beta2: 0.999             # Momen bac hai
     eps: 1.0e-8              # Tham so epsilon
@@ -70,7 +71,6 @@ problems:
 sgd_counterexample:
   dim: 64
   c_values: [0.9, 1.1]
-  sgd_lr: 1.0                # Buoc hoc ly thuyet cho bai toan dang huong kappa=1 (he so co 0.1)
   init_scale_min: 1.0e-2
   init_scale_max: 1.0e2
 

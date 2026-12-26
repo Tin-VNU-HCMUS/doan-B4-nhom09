@@ -8,10 +8,11 @@
 [OK] summary.csv (44 rows).
 [OK] epsilon_sweep.csv (160 rows).
 [OK] epsilon_summary.csv (16 rows).
-[OK] precision_errors.csv (400 rows).
-[OK] tiny_gradient_diagnostics.csv (8448 rows).
-[OK] tiny_gradient_streaks.csv (128 rows).
-[OK] bootstrap_adam_sgd.csv (11 rows).
+[OK] precision_errors.csv (440 rows).
+[OK] tiny_gradient_diagnostics.csv (10752 rows).
+[OK] tiny_gradient_streaks.csv (256 rows).
+[OK] bootstrap_adam_gd.csv (10 rows).
+[OK] bootstrap_adam_sgd.csv (1 rows).
 [OK] bootstrap_rmsprop_adagrad.csv (11 rows).
 [OK] bootstrap_coverage.csv (3 rows).
 [OK] Wrote results/tables/decision.csv (5 rows).
@@ -23,4 +24,4 @@
 [OK] Wrote complexity_raw.csv, complexity_summary.csv, complexity_slopes.csv.
 [OK] Saved figure results/figures/H7_complexity_loglog.png.
 [OK] Saved figure results/figures/H4_logistic_sparsity.png.
-[DONE] Total runtime: 206.566s
+[DONE] Total runtime: 158.126s
