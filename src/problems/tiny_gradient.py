@@ -2,9 +2,18 @@ import numpy as np
 
 
 def tao_bai_toan_gradient_nho(dim=64, delta=1e-6, n_small=32, seed=42):
-    rng = np.random.default_rng(seed)
+    dim = int(dim)
+    n_small = int(n_small)
+    delta = float(delta)
+
+    if dim <= 0:
+        raise ValueError(f"dim must be > 0, got {dim}")
+    if not np.isfinite(delta) or delta <= 0.0:
+        raise ValueError(f"delta must be finite and > 0, got {delta}")
     if not (0 <= n_small <= dim):
         raise ValueError(f"n_small must be in [0, {dim}], got {n_small}")
+
+    rng = np.random.default_rng(seed)
 
     a = np.ones(dim, dtype=np.float64)
     if n_small > 0:
