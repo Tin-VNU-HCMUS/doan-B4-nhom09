@@ -36,7 +36,7 @@ optimizers:
     lr: 1.0                  # SGD: finite-sum counterexample
     full_batch_lr: curvature # GD: select from curvature
   adagrad:                   # Phu trach: Toan
-    lr: 0.1                  # Tam thoi; can chon lai tren hat giong rieng cung ngan sach voi 3 thuat toan con lai
+    lr: 1.0                  # Da do tren seed hieu chinh
     eps: 1.0e-8
   rmsprop:                   # Phu trach: Tai
     lr: 0.01                 # Duoc chon tren cac seed hieu chinh rieng
