@@ -38,7 +38,7 @@ optimizers:
     lr: 0.1                  # Tam thoi; can chon lai tren hat giong rieng cung ngan sach voi 3 thuat toan con lai
     eps: 1.0e-8
   rmsprop:                   # Phu trach: Tai
-    lr: null
+    lr: 0.01                 # Duoc chon tren cac seed hieu chinh rieng
     rho: 0.9                 # Tham so RMSProp
     eps: 1.0e-8              # Tham so epsilon
   adam:                      # Phu trach: Tin
@@ -75,7 +75,13 @@ sgd_counterexample:
 
 # === THI NGHIEM PHU & THONG KE ===
 epsilon_sweep: [1.0e-10, 1.0e-8, 1.0e-6, 1.0e-4]
+rmsprop_calibration:
+  learning_rates: [0.0001, 0.001, 0.01, 0.1, 0.3]
+  seed_offset: 10000
+  num_seeds: 3
 complexity_dims: [64, 128, 256, 512]
 bootstrap:
   n_resamples: 2000
   confidence: 0.95
+  coverage_trials: 1000
+  coverage_sample_sizes: [5, 10, 30]
