@@ -35,7 +35,7 @@ optimizers:
   sgd:                       # Phu trach: Tram
     lr: null
   adagrad:                   # Phu trach: Toan
-    lr: 0.1
+    lr: 0.1                  # Tam thoi; can chon lai tren hat giong rieng cung ngan sach voi 3 thuat toan con lai
     eps: 1.0e-8
   rmsprop:                   # Phu trach: Tai
     lr: null

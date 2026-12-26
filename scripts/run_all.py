@@ -13,7 +13,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.problems.quadratic import tao_bai_toan_bac_hai
+from src.problems.quadratic import (
+    tao_bai_toan_bac_hai,
+    tao_bai_toan_nghich_sgd,
+    tao_chuoi_chi_so_lo,
+    tao_diem_khoi_tao_lech_thang,
+)
 from src.problems.logistic import tao_bai_toan_logistic
 from src.problems.tiny_gradient import tao_bai_toan_gradient_nho
 
@@ -246,6 +251,55 @@ def tao_cac_bai_toan(config):
             }
         )
 
+    # --- Thi nghiem nghich 2: Bai toan tong huu han (muc 4.3, ca SGD) ---
+    sgd_ce_cfg = config.get("sgd_counterexample")
+    if sgd_ce_cfg is not None:
+        ce_dim = int(sgd_ce_cfg["dim"])
+        c_values = tuple(float(c) for c in sgd_ce_cfg["c_values"])
+        scale_min = float(sgd_ce_cfg["init_scale_min"])
+        scale_max = float(sgd_ce_cfg["init_scale_max"])
+        problem = tao_bai_toan_nghich_sgd(
+            dim=ce_dim,
+            c_values=c_values,
+            seed=base_seed,
+        )
+        config_id = f"sgd_ce_d{ce_dim}"
+        note = (
+            f"mode=stochastic_shared_idx;"
+            f"c_values={list(c_values)};"
+            f"scale=[{scale_min:.0e},{scale_max:.0e}];"
+            f"ref_res=0.000e+00"
+        )
+        cases.append(
+            {
+                "config_id": config_id,
+                "problem": problem,
+                "dim": ce_dim,
+                "note": note,
+                "rotate_Q": None,
+                "init_scale": init_scale,
+                "is_stochastic_ce": True,
+                "scale_min": scale_min,
+                "scale_max": scale_max,
+            }
+        )
+        ref_rows.append(
+            {
+                "bai_toan": problem["name"],
+                "loai": "sgd_counterexample",
+                "kich_co": ce_dim,
+                "kappa_cau_hinh": 1.0,
+                "kappa_thuc_te": problem["actual_kappa"],
+                "lambda_min": problem["lambda_min"],
+                "lambda_max": problem["lambda_max"],
+                "r_off": 0.0,
+                "actual_sparsity": "",
+                "ref_residual_or_grad": 0.0,
+                "ref_err_bound": 0.0,
+                "ref_success": True,
+            }
+        )
+
     return cases, ref_rows
 
 
@@ -257,16 +311,20 @@ def tao_diem_khoi_tao(dim, run_seed, init_scale, rotate_Q=None):
     return x0
 
 
-def chay_mot_lan(opt_fn, problem, x0, config, run_seed):
+def chay_mot_lan(opt_fn, problem, x0, config, run_seed, batch_indices=None):
+    kw = dict(
+        objective=problem,
+        x0=x0,
+        config=config,
+        seed=run_seed,
+        batch_indices=batch_indices,
+    )
+    # Lan 1: do thoi gian khong bat tracemalloc (tranh cham ~9-10 lan)
+    res = opt_fn(**kw)
+    # Lan 2: chi bat tracemalloc de do bo nho dinh
     tracemalloc.start()
     try:
-        res = opt_fn(
-            objective=problem,
-            x0=x0,
-            config=config,
-            seed=run_seed,
-            batch_indices=None,
-        )
+        opt_fn(**kw)
         _, peak_bytes = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
@@ -378,16 +436,32 @@ def chay_chinh():
             prob = case["problem"]
             for s in range(num_seeds):
                 run_seed = base_seed + 1000 + s
-                x0 = tao_diem_khoi_tao(
-                    case["dim"],
-                    run_seed,
-                    case["init_scale"],
-                    rotate_Q=case["rotate_Q"],
-            )
+                if case.get("is_stochastic_ce", False):
+                    x0 = tao_diem_khoi_tao_lech_thang(
+                        prob["x_ref"],
+                        scale_min=case["scale_min"],
+                        scale_max=case["scale_max"],
+                        seed=run_seed,
+                    )
+                    batch_indices = tao_chuoi_chi_so_lo(
+                        n_components=prob["n_components"],
+                        max_iter=int(config["max_iter"]),
+                        seed=run_seed,
+                    )
+                else:
+                    x0 = tao_diem_khoi_tao(
+                        case["dim"],
+                        run_seed,
+                        case["init_scale"],
+                        rotate_Q=case["rotate_Q"],
+                    )
+                    batch_indices = None
                 for opt_name, opt_fn in optimizers.items():
                     opt_cfg = config["optimizers"][opt_name]
                     eps_val = opt_cfg.get("eps", "")
-                    res, peak_bytes = chay_mot_lan(opt_fn, prob, x0, config, run_seed)
+                    res, peak_bytes = chay_mot_lan(
+                        opt_fn, prob, x0, config, run_seed, batch_indices=batch_indices
+                    )
                     rows.append(
                         {
                             "phuong_an": opt_name,
