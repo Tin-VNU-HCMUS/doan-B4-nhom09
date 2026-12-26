@@ -21,6 +21,8 @@ from src.problems.quadratic import (
 )
 from src.problems.logistic import tao_bai_toan_logistic
 from src.problems.tiny_gradient import tao_bai_toan_gradient_nho
+from src.experiments.epsilon_sweep import calibrate_rmsprop
+from src.experiments.numerical_analysis import run_analysis
 
 CSV_COLUMNS = [
     "phuong_an",
@@ -400,6 +402,7 @@ def luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs):
 def chay_chinh():
     parser = argparse.ArgumentParser(description="Run Nhom 09 - B4 experiments.")
     parser.add_argument("--config", default="config.yaml", help="Relative path to YAML config file.")
+    parser.add_argument("--calibrate-rmsprop", action="store_true", help="Calibrate RMSProp on disjoint seeds and exit.")
     args = parser.parse_args()
 
     t_start = time.perf_counter()
@@ -423,6 +426,13 @@ def chay_chinh():
 
     optimizers = nap_thuat_toan(config, logs)
     cases, ref_rows = tao_cac_bai_toan(config)
+
+    if args.calibrate_rmsprop:
+        records, scores = calibrate_rmsprop(cases, config, tao_diem_khoi_tao)
+        ghi_csv(tables_dir / "rmsprop_calibration_runs.csv", list(records[0]), records)
+        ghi_csv(tables_dir / "rmsprop_calibration.csv", list(scores[0]), scores)
+        print(f"Recommended RMSProp lr: {scores[0]['lr']}")
+        return
 
     ref_table_path = tables_dir / "reference_check.csv"
     ghi_csv(ref_table_path, list(ref_rows[0].keys()), ref_rows)
@@ -484,6 +494,8 @@ def chay_chinh():
     logs.append(f"[OK] Wrote {ket_qua_csv.relative_to(REPO_ROOT).as_posix()} ({len(rows)} rows).")
 
     luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs)
+    if rows and "epsilon_sweep" in config and "bootstrap" in config:
+        run_analysis(cases, ref_rows, optimizers, config, rows, tao_diem_khoi_tao, tables_dir, figures_dir, ghi_csv, logs)
 
     total_s = time.perf_counter() - t_start
     logs.append(f"[DONE] Total runtime: {total_s:.3f}s")
