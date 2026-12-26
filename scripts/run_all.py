@@ -573,17 +573,19 @@ def chay_chinh():
 
         if "complexity_dims" in config:
             prob_factory, theo_orders = build_default_problem_factory("quadratic", config)
+            comp_params = config.get("complexity", {})
             comp_cfg = deepcopy(config)
-            if "sgd" in comp_cfg.get("optimizers", {}):
-                comp_cfg["optimizers"]["sgd"]["lr"] = 0.01
+            if "sgd" in comp_cfg.get("optimizers", {}) and comp_params.get("sgd_lr") is not None:
+                comp_cfg["optimizers"]["sgd"]["lr"] = float(comp_params["sgd_lr"])
+            comp_n_seeds = min(int(comp_params.get("num_seeds", 5)), num_seeds)
             sweep_res = run_complexity_sweep(
                 optimizers,
                 comp_cfg,
                 problem_factory=prob_factory,
                 dims=config["complexity_dims"],
-                seeds=[base_seed + 1000 + i for i in range(min(5, num_seeds))],
-                fixed_steps=100,
-                measure_time_to_tol=False,
+                seeds=[base_seed + 1000 + i for i in range(comp_n_seeds)],
+                fixed_steps=int(comp_params.get("fixed_steps", 100)),
+                measure_time_to_tol=bool(comp_params.get("measure_time_to_tol", False)),
                 theoretical_orders=theo_orders,
                 problem_kind_label="quadratic",
             )

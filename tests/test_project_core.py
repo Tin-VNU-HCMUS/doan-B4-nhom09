@@ -21,10 +21,17 @@ from src.optimizers.sgd import (
     gd_contraction_factor,
     gd_optimal_step,
     toi_uu as sgd_optimize,
+    gd_max_stable_step
 )
 from src.optimizers.adagrad import toi_uu as adagrad_optimize
 from src.analysis.complexity import fit_loglog_slope
 from src.analysis.compare import tao_bang_quyet_dinh, tao_bang_uu_nhuoc_diem
+from src.experiments.benchmark import benchmark_optimizer_run
+from src.analysis.memory import (
+    estimate_problem_data_bytes,
+    measure_optimizer_memory,
+    theoretical_optimizer_state_bytes,
+)
 
 
 class TestDataGeneratorsAndReferences(unittest.TestCase):
@@ -171,6 +178,78 @@ class TestComplexityAndIntentionalFaultDetection(unittest.TestCase):
         pc = tao_bang_uu_nhuoc_diem(rows, max_iter=2000)
         self.assertEqual(len(pc), 4)
 
+
+class TestGDTheoryAndCostMeasurement(unittest.TestCase):
+    def test_gd_diverges_above_stability_limit_and_is_rotation_invariant(self):
+        """Kiem chung 2 tinh chat ly thuyet GD: phan ky khi lr > 2/L va bat bien xoay truc giao."""
+        p0 = tao_bai_toan_bac_hai(dim=8, kappa=50.0, angle_deg=0.0, seed=42)
+        p45 = tao_bai_toan_bac_hai(
+            dim=8, kappa=50.0, angle_deg=45.0, seed=42, x_true=p0["x_true"], rotate_x_true=True
+        )
+
+        # 1. Vuot nguong on dinh 2 / lambda_max => phan ky
+        div_cfg = {
+            "optimizers": {"sgd": {"lr": 1.5 * gd_max_stable_step(p0["lambda_max"])}},
+            "max_iter": 100,
+            "tol_rel": 1e-3,
+            "diverge_factor": 1e4,
+        }
+        res_div = sgd_optimize(p0, p0["x_ref"] + np.ones(8), div_cfg)
+        self.assertEqual(res_div["status"], "diverged")
+
+        # 2. Bat bien duoi phep xoay truc giao: sai so tai moi buoc giong nhau o 0 va 45 do
+        x0_base = np.random.default_rng(1042).standard_normal(8)
+        x0_rot = p45["Q"].T @ x0_base
+        rot_cfg = {
+            "optimizers": {"sgd": {"lr": gd_optimal_step(p0["lambda_min"], p0["lambda_max"])}},
+            "max_iter": 15,
+            "tol_rel": 0.0,
+            "diverge_factor": 1e6,
+            "record_history": True,
+        }
+        r0 = sgd_optimize(p0, x0_base, rot_cfg)
+        r45 = sgd_optimize(p45, x0_rot, rot_cfg)
+        np.testing.assert_allclose(r0["history"]["rel_err"], r45["history"]["rel_err"], rtol=1e-10, atol=1e-12)
+
+    def test_memory_theory_alias_dedup_and_benchmark_fixed_steps(self):
+        """Kiem tra bo nho ly thuyet 1:2:2:3, khu trung alias du lieu va do fixed_steps."""
+        # Ti le 1 : 2 : 2 : 3 giua SGD, AdaGrad, RMSProp, Adam va float64 = 2 * float32
+        b_sgd = theoretical_optimizer_state_bytes("sgd", 64, "float64")
+        self.assertEqual(b_sgd, 64 * 8)
+        self.assertEqual(theoretical_optimizer_state_bytes("adagrad", 64, "float64"), 2 * b_sgd)
+        self.assertEqual(theoretical_optimizer_state_bytes("rmsprop", 64, "float64"), 2 * b_sgd)
+        self.assertEqual(theoretical_optimizer_state_bytes("adam", 64, "float64"), 3 * b_sgd)
+        self.assertEqual(theoretical_optimizer_state_bytes("adam", 64, "float32") * 2, 3 * b_sgd)
+
+        # Khu trung alias: x_true va x_ref tro cung mang trong tiny_gradient khong bi dem 2 lan
+        tg = tao_bai_toan_gradient_nho(dim=16, delta=1e-6, n_small=8, seed=42)
+        mem_info = estimate_problem_data_bytes(tg)
+        self.assertEqual(mem_info["core_data_bytes"], tg["a"].nbytes + tg["x_ref"].nbytes)
+
+        # Chay benchmark & memory che do fixed_steps khop voi ca sgd va adagrad, khong sua x0
+        prob = tao_bai_toan_bac_hai(dim=16, kappa=10.0, angle_deg=0.0, seed=42)
+        x0 = prob["x_ref"] + np.ones(16)
+        x0_orig = x0.copy()
+        cfg = {
+            "dtype_main": "float64",
+            "max_iter": 50,
+            "tol_rel": 1e-3,
+            "diverge_factor": 1e6,
+            "optimizers": {"sgd": {"lr": 0.05}, "adagrad": {"lr": 0.1, "eps": 1e-8}},
+        }
+        for name, fn in (("sgd", sgd_optimize), ("adagrad", adagrad_optimize)):
+            b_res = benchmark_optimizer_run(
+                fn, prob, x0, cfg, opt_name=name, mode="fixed_steps", fixed_steps=10, n_warmup=0, n_repeats=2
+            )
+            m_res = measure_optimizer_memory(
+                fn, prob, x0, cfg, opt_name=name, mode="fixed_steps", fixed_steps=10, n_warmup=0, n_repeats=1
+            )
+            self.assertEqual(b_res["n_iter"], 10)
+            self.assertGreater(b_res["median_s"], 0.0)
+            self.assertEqual(m_res["n_iter"], 10)
+            self.assertGreater(m_res["algo_peak_bytes"], 0)
+        np.testing.assert_array_equal(x0, x0_orig)
+        
 
 if __name__ == "__main__":
     unittest.main()
