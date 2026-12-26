@@ -1,8 +1,30 @@
-# Tuyên bố phân công — Nhóm 09 (Đề tài B4)
+<h1 align="center">Phân công của Nhóm 09</h1>
 
-**Đề tài:** B4 — *Adam mạnh ở đâu và yếu ở đâu?*  
-**Học phần:** Phương pháp số cho Khoa học Dữ liệu (Khoa Toán — Tin học, Trường ĐH KHTN, ĐHQG-HCM)  
-**Nguyên tắc phân công:** Mỗi thành viên phụ trách chính một phương án tối ưu (cài đặt, kiểm chứng, thực nghiệm, phân tích và trình bày bảo vệ phương án đó), với khối lượng đóng góp dự kiến tương đương 25% mỗi người.
+<div style="max-width: 820px; margin: 16px auto; padding: 18px 24px;
+            background: #f5f8fc; color: #1f2937;
+            border: 1px solid #d6e0ee; border-left: 5px solid #1d4ed8;
+            border-radius: 8px; line-height: 1.7;">
+
+  <p style="margin: 0 0 8px;">
+    <b style="color: #1d4ed8;">Đề tài:</b>
+    B4 — <i>Adam mạnh ở đâu và yếu ở đâu?</i>
+  </p>
+
+  <p style="margin: 0 0 8px;">
+    <b style="color: #1d4ed8;">Học phần:</b>
+    Phương pháp số cho Khoa học Dữ liệu
+    (Khoa Toán — Tin học, Trường ĐH KHTN, ĐHQG-HCM)
+  </p>
+
+  <hr style="border: none; border-top: 1px solid #d6e0ee; margin: 12px 0;">
+
+  <p style="margin: 0; text-align: justify;">
+    <b style="color: #1d4ed8;">Nguyên tắc phân công:</b>
+    Mỗi thành viên phụ trách chính một phương án tối ưu
+    (cài đặt, kiểm chứng, thực nghiệm, phân tích và trình bày bảo vệ phương án đó),
+    với khối lượng đóng góp dự kiến tương đương <b>25%</b> mỗi người.
+  </p>
+</div>
 
 ## 1. Bảng phân công theo phương án số học và sản phẩm
 
@@ -13,13 +35,3 @@
 | 24110254 | Bùi Thành Tín | **Adam** | **Mã nguồn:** `src/optimizers/adam.py`, `tests/test_adam.py`, `src/experiments/adam_strength.py`, `src/experiments/adam_weakness.py`, `src/analysis/compare.py` (hình `H2`, bảng `B2`, `B3` — `decision.csv`).<br>**Báo cáo:** Phần Adam (Mục 2), Mục 5 (Ưu điểm và nhược điểm), Mục 6 (Bảng quyết định và thí nghiệm nghịch), Mục 8 (Hạn chế, dự đoán sai và điều sẽ làm khác), tổng hợp & biên tập toàn bộ `report/Nhom09_BaoCao.tex`. | Điền sau |
 | 24110235 | Lê Mỹ Tài | **RMSProp** | **Mã nguồn:** `src/optimizers/rmsprop.py`, `src/experiments/epsilon_sweep.py`, `src/experiments/numerical_analysis.py`, `src/analysis/errors.py`, `src/analysis/bootstrap.py`, `src/analysis/diagnostics.py`, `src/analysis/plots.py`, `tests/test_rmsprop_analysis.py`.<br>**Báo cáo:** Phần RMSProp (Mục 2), Mục 3 (Độ chính xác và nguồn gốc sai số), Mục 7 (Định lượng bất định), phối hợp giải thích ảnh hưởng của $\varepsilon$ (Mục 5). | Điền sau |
 
-## 2. Phân công kiểm tra chéo và trình bày bảo vệ
-
-| Thành viên | Kiểm tra chéo phần của | Nội dung trình bày bảo vệ (tổng 20 phút) | Thời lượng |
-| :--- | :--- | :--- | :---: |
-| Trần Thái Toàn | Nguyễn Ngọc Thùy Trâm (thời gian, bộ nhớ, kiểm thử) | Giới thiệu bài toán, dữ liệu, nghiệm đối chứng và AdaGrad | 4 phút |
-| Nguyễn Ngọc Thùy Trâm | Trần Thái Toàn (bộ sinh dữ liệu, đối chứng, lệnh chạy lại) | SGD, độ phức tạp lý thuyết, chi phí và độ dốc thực nghiệm | 5 phút |
-| Lê Mỹ Tài | Bùi Thành Tín (công thức Adam, thí nghiệm nghịch, bảng quyết định) | RMSProp, khảo sát $\varepsilon$, gradient nhỏ, tách nguồn sai số và khoảng tin cậy | 5 phút |
-| Bùi Thành Tín | Lê Mỹ Tài (khảo sát $\varepsilon$, phân tích sai số, bootstrap) | Adam, bảng kết quả chính, thí nghiệm nghịch, bảng quyết định và kết luận | 6 phút |
-
-*Ghi chú: Tên người phụ trách trong cột `nguoi_phu_trach` của `results/ket_qua.csv` khớp với bảng trên (`sgd` — Nguyễn Ngọc Thùy Trâm; `adagrad` — Trần Thái Toàn; `rmsprop` — Lê Mỹ Tài; `adam` — Bùi Thành Tín).*

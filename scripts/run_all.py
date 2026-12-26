@@ -1,3 +1,4 @@
+from copy import deepcopy
 import argparse
 import csv
 import importlib
@@ -23,6 +24,19 @@ from src.problems.logistic import tao_bai_toan_logistic
 from src.problems.tiny_gradient import tao_bai_toan_gradient_nho
 from src.experiments.epsilon_sweep import calibrate_rmsprop
 from src.experiments.numerical_analysis import case_config, run_analysis
+from src.experiments.adam_strength import chay_thi_nghiem_thuan, ve_quy_dao_2d_duong_cheo
+from src.experiments.adam_weakness import (
+    chay_thi_nghiem_hessian_xoay,
+    ve_hinh_H2_quy_dao_xoay,
+)
+from src.experiments.benchmark import collect_error_vs_time_curves, plot_error_vs_time
+from src.analysis.compare import tao_bang_quyet_dinh, tao_bang_uu_nhuoc_diem
+from src.analysis.complexity import (
+    build_default_problem_factory,
+    plot_complexity_loglog,
+    run_complexity_sweep,
+    save_complexity_tables,
+)
 
 CSV_COLUMNS = [
     "phuong_an",
@@ -507,6 +521,116 @@ def chay_chinh():
     luu_hinh_nhanh(cases, optimizers, config, figures_dir, logs)
     if rows and "epsilon_sweep" in config and "bootstrap" in config:
         run_analysis(cases, ref_rows, optimizers, config, rows, tao_diem_khoi_tao, tao_dau_vao, tables_dir, figures_dir, ghi_csv, logs)
+
+    # --- Phan tich tong hop & bang quyet dinh (B2, B3 - Tin) ---
+    if rows:
+        decision_rows = tao_bang_quyet_dinh(rows, max_iter=int(config["max_iter"]))
+        if decision_rows:
+            ghi_csv(tables_dir / "decision.csv", list(decision_rows[0].keys()), decision_rows)
+            logs.append(f"[OK] Wrote results/tables/decision.csv ({len(decision_rows)} rows).")
+        pros_cons_rows = tao_bang_uu_nhuoc_diem(rows, max_iter=int(config["max_iter"]))
+        if pros_cons_rows:
+            ghi_csv(tables_dir / "pros_cons.csv", list(pros_cons_rows[0].keys()), pros_cons_rows)
+            logs.append(f"[OK] Wrote results/tables/pros_cons.csv ({len(pros_cons_rows)} rows).")
+
+    # --- Thi nghiem thuan & nghich chi tiet cua Adam (H2 - Tin) ---
+    if "adam" in optimizers:
+        strength_rows = chay_thi_nghiem_thuan(config)
+        if strength_rows:
+            ghi_csv(tables_dir / "adam_strength_diag.csv", list(strength_rows[0].keys()), strength_rows)
+            logs.append(f"[OK] Wrote results/tables/adam_strength_diag.csv ({len(strength_rows)} rows).")
+        rot_rows = chay_thi_nghiem_hessian_xoay(config)
+        if rot_rows:
+            ghi_csv(tables_dir / "adam_weakness_rotation.csv", list(rot_rows[0].keys()), rot_rows)
+            logs.append(f"[OK] Wrote results/tables/adam_weakness_rotation.csv ({len(rot_rows)} rows).")
+        try:
+            ve_quy_dao_2d_duong_cheo(config, out_path=figures_dir / "adam_diag_2d_trajectory.png")
+            ve_hinh_H2_quy_dao_xoay(config, out_path=figures_dir / "H2_hessian_rotation_trajectory.png")
+            logs.append("[OK] Saved figures adam_diag_2d_trajectory.png and H2_hessian_rotation_trajectory.png.")
+        except ImportError:
+            logs.append("[SKIP] matplotlib not installed; skipping Adam 2D figures.")
+
+    # --- Do chi phi thoi gian (H3) va do phuc tap log-log (H7 - Tram) ---
+    if optimizers:
+        diag_cases = [c for c in cases if c["problem"]["name"].startswith("quadratic_") and c["problem"]["angle_deg"] == 0.0]
+        if diag_cases:
+            target_case = max(diag_cases, key=lambda c: c["problem"]["kappa"])
+            x0_h3 = tao_diem_khoi_tao(target_case["dim"], base_seed + 1000, target_case["init_scale"])
+            h3_cfg = case_config(target_case, config)
+            curves_h3 = collect_error_vs_time_curves(
+                optimizers, target_case["problem"], x0_h3, h3_cfg, seed=base_seed + 1000
+            )
+            try:
+                plot_error_vs_time(
+                    curves_h3,
+                    figures_dir / "H3_error_vs_time.png",
+                    tol_rel=float(config["tol_rel"]),
+                    title=f"H3. Sai so tuong doi theo thoi gian thuc ({target_case['problem']['name']})",
+                )
+                logs.append("[OK] Saved figure results/figures/H3_error_vs_time.png.")
+            except ImportError:
+                logs.append("[SKIP] matplotlib not installed; skipping H3.")
+
+        if "complexity_dims" in config:
+            prob_factory, theo_orders = build_default_problem_factory("quadratic", config)
+            comp_cfg = deepcopy(config)
+            if "sgd" in comp_cfg.get("optimizers", {}):
+                comp_cfg["optimizers"]["sgd"]["lr"] = 0.01
+            sweep_res = run_complexity_sweep(
+                optimizers,
+                comp_cfg,
+                problem_factory=prob_factory,
+                dims=config["complexity_dims"],
+                seeds=[base_seed + 1000 + i for i in range(min(5, num_seeds))],
+                fixed_steps=100,
+                measure_time_to_tol=False,
+                theoretical_orders=theo_orders,
+                problem_kind_label="quadratic",
+            )
+            save_complexity_tables(sweep_res, tables_dir, prefix="complexity")
+            logs.append("[OK] Wrote complexity_raw.csv, complexity_summary.csv, complexity_slopes.csv.")
+            try:
+                plot_complexity_loglog(
+                    sweep_res["aggregated_rows"],
+                    sweep_res["slope_rows"],
+                    figures_dir / "H7_complexity_loglog.png",
+                )
+                logs.append("[OK] Saved figure results/figures/H7_complexity_loglog.png.")
+            except ImportError:
+                logs.append("[SKIP] matplotlib not installed; skipping H7.")
+
+    # --- H4: Anh huong do thua du lieu logistic ---
+    if optimizers:
+        logit_cases = [c for c in cases if c["problem"]["name"].startswith("logistic_")]
+        if logit_cases:
+            try:
+                import matplotlib
+                matplotlib.use("Agg")
+                import matplotlib.pyplot as plt
+
+                fig, axes = plt.subplots(1, len(logit_cases), figsize=(5.8 * len(logit_cases), 4.2), squeeze=False)
+                for ax, lcase in zip(axes[0], logit_cases):
+                    plot_cfg = deepcopy(case_config(lcase, config))
+                    plot_cfg["record_history"] = True
+                    x0_l = tao_diem_khoi_tao(lcase["dim"], base_seed + 1000, lcase["init_scale"])
+                    for opt_name, opt_fn in optimizers.items():
+                        res_l = opt_fn(lcase["problem"], x0_l, plot_cfg, seed=base_seed + 1000)
+                        hist_l = res_l.get("history")
+                        if hist_l:
+                            ax.semilogy(hist_l["iter"], np.maximum(hist_l["rel_err"], 1e-16), label=opt_name.upper())
+                    ax.axhline(float(config["tol_rel"]), color="gray", linestyle="--", linewidth=1)
+                    ax.set_title(f"Sparsity = {lcase['problem']['actual_sparsity']:.1%}")
+                    ax.set_xlabel("Iteration")
+                    ax.set_ylabel("Relative error")
+                    ax.grid(True, which="both", linestyle=":", alpha=0.55)
+                    ax.legend(fontsize=8.5)
+                fig.suptitle("H4. Hoi tu tren hoi quy logistic L2 theo do thua du lieu")
+                fig.tight_layout()
+                fig.savefig(figures_dir / "H4_logistic_sparsity.png", dpi=150)
+                plt.close(fig)
+                logs.append("[OK] Saved figure results/figures/H4_logistic_sparsity.png.")
+            except ImportError:
+                logs.append("[SKIP] matplotlib not installed; skipping H4.")
 
     total_s = time.perf_counter() - t_start
     logs.append(f"[DONE] Total runtime: {total_s:.3f}s")

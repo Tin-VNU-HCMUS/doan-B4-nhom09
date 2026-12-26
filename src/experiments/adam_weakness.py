@@ -1,9 +1,6 @@
 """Thi nghiem nghich cho Adam:
-1) Hessian xoay theo cac goc theta trong {0, 15, 30, 45} do (muc 4.2 + hinh H2).
-2) Bai toan tong huu han dang huong c_i trong {0.9, 1.1} (muc 4.3 - phan cua Adam;
-   ho tro truyen them cac thuat toan khac nhu SGD khi tich hop chung).
-
-Phu trach: Bui Thanh Tin (Nhom 09 - De tai B4).
+1) Hessian xoay theo cac goc theta trong {0, 15, 30, 45}.
+2) Bai toan tong huu han dang huong c_i trong {0.9, 1.1}.
 """
 
 import argparse
@@ -49,7 +46,7 @@ def chuan_bi_config_adam(config, adam_lr=None, record_history=False):
 
 
 def chay_thi_nghiem_hessian_xoay(config, adam_lr=None):
-    """Thi nghiem nghich 1 (muc 4.2): giu nguyen pho Hessian (kappa lon),
+    """Thi nghiem nghich 1: giu nguyen pho Hessian (kappa lon),
     xoay he toa do theo goc theta trong rotation_angles_deg va xoay dong thoi x0, x*.
     """
     cfg = chuan_bi_config_adam(config, adam_lr=adam_lr, record_history=False)
@@ -109,7 +106,7 @@ def ve_hinh_H2_quy_dao_xoay(config, adam_lr=None, out_path=None):
     """Ve hinh H2: Quy dao hoi tu cua Adam tren duong dong muc 2D truoc va sau phep xoay.
 
     Giu nguyen pho D = diag(1, 1000) va xoay dong thoi Q_theta, x0, x* de bao toan
-    cau truc hinh hoc ban dau (muc 4.2).
+    cau truc hinh hoc ban dau.
     """
     import matplotlib
     matplotlib.use("Agg")
@@ -179,11 +176,8 @@ def ve_hinh_H2_quy_dao_xoay(config, adam_lr=None, out_path=None):
 
 
 def chay_thi_nghiem_nghich_ca_sgd(config, adam_lr=None, extra_optimizers=None):
-    """Thi nghiem nghich 2 (muc 4.3): bai toan tong huu han c_i in {0.9, 1.1},
+    """Thi nghiem nghich 2: bai toan tong huu han c_i in {0.9, 1.1},
     diem khoi tao lech thang do va chuoi chi so lo ngau nhien dung chung.
-
-    Mac dinh chay Adam (phan cua Tin). Khi tich hop voi nhom, co the truyen
-    extra_optimizers={'sgd': sgd_fn, ...} de so sanh truc tiep tren cung chuoi lo.
     """
     cfg = chuan_bi_config_adam(config, adam_lr=adam_lr, record_history=False)
     base_seed = int(config["seed"])
@@ -251,7 +245,7 @@ def ghi_csv(path, rows):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Chay thi nghiem nghich cho Adam (muc 4.2 & 4.3).")
+    parser = argparse.ArgumentParser(description="Chay thi nghiem nghich cho Adam.")
     parser.add_argument("--config", default="config.yaml", help="Duong dan tuong doi toi config.yaml.")
     parser.add_argument("--lr", type=float, default=None, help="Buoc hoc Adam (neu config.yaml dang de null).")
     args = parser.parse_args()

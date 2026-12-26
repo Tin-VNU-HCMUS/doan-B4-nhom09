@@ -6,8 +6,6 @@ Cong thuc cap nhat tai buoc t >= 1:
     m_hat_t = m_t / (1 - beta1^t)
     v_hat_t = v_t / (1 - beta2^t)
     x_{t+1} = x_t - lr * m_hat_t / (sqrt(v_hat_t) + eps)
-
-Phu trach: Bui Thanh Tin (Nhom 09 - De tai B4).
 """
 
 import time
@@ -15,7 +13,7 @@ import numpy as np
 
 
 def toi_uu(objective, x0, config, seed=None, batch_indices=None):
-    """Chay thuat toan Adam theo giao dien chung cua nhom (muc 7.2).
+    """Chay thuat toan Adam.
 
     Tham so:
         objective: dict chua it nhat 'x_ref' va 'grad' (va 'grad_batch' neu dung lo).
@@ -27,7 +25,7 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
     Tra ve:
         dict chua nghiem cuoi, so vong lap, trang thai, sai so, thoi gian va lich su.
     """
-    # 1. Kiem tra dau vao co ban
+    # 1. Kiem tra dau vao 
     if "x_ref" not in objective or "grad" not in objective:
         raise ValueError("objective phai co it nhat 'x_ref' va 'grad'.")
 
@@ -85,7 +83,7 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
         if n_batches == 0:
             raise ValueError("batch_indices khong duoc rong.")
 
-    # Ep kieu cac he so ve dung dtype lam viec (float32 hoac float64)
+    # Ep kieu cac he so (float32 hoac float64)
     lr = dtype.type(lr_val)
     beta1 = dtype.type(beta1_val)
     beta2 = dtype.type(beta2_val)
@@ -241,6 +239,4 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
         "history": history,
     }
 
-
-# Giu ten optimize theo quy uoc giao dien chung muc 7.2
 optimize = toi_uu

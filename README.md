@@ -20,9 +20,9 @@
   Khoa Toán — Tin học, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM · Nhóm 09 · Đề tài B4 (Hướng B — Thuật toán tối ưu hàm mất mát)
 </p>
 
-Chương trình khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ thí nghiệm được điều khiển tập trung qua `config.yaml`, tách bạch dữ liệu, mã tính toán, kiểm thử và kết quả, có thể chạy lại từ đầu bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
+Trong đề tài này, nhóm em khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ thí nghiệm của nhóm em được điều khiển tập trung qua tệp `config.yaml`, tách bạch rõ dữ liệu, mã tính toán, kiểm thử và kết quả, đồng thời có thể chạy lại toàn bộ từ đầu chỉ bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
 
-Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là biến cố định**, còn **biến độc lập là lựa chọn thuật toán tối ưu và tham số số học** (như $\varepsilon$, kiểu dữ liệu `float64`/`float32`). Kết quả chính của đồ án là quan hệ giữa lựa chọn số học ấy với ba đại lượng đo được: **sai số**, **chi phí tính toán** (số vòng lặp, thời gian, bộ nhớ) và **tính ổn định** qua nhiều hạt giống.
+Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là biến cố định**, còn **biến độc lập là lựa chọn thuật toán tối ưu và tham số số học** (như $\varepsilon$, kiểu dữ liệu `float64`/`float32`). Kết quả chính của đồ án nhóm em là quan hệ giữa lựa chọn số học ấy với ba đại lượng đo được: **sai số**, **chi phí tính toán** (số vòng lặp, thời gian, bộ nhớ) và **tính ổn định** qua nhiều hạt giống.
 
 ## Cau hoi nghien cuu
 
@@ -86,7 +86,7 @@ Trên Linux hoặc macOS, kích hoạt môi trường bằng `source venv/bin/ac
 python scripts/run_all.py --config config.yaml
 ```
 
-Lệnh trên chạy bốn thuật toán và ghi bảng gốc, bảng phân tích, hình và nhật ký theo mục `paths` trong `config.yaml`. Chương trình chạy ngoại tuyến. Các thí nghiệm riêng bên dưới có lệnh tái lập riêng.
+Lệnh trên sinh lại toàn bộ thư mục `results/` từ đầu (bảng gốc `results/ket_qua.csv`, các bảng phụ trong `results/tables/`, các hình trong `results/figures/` và nhật ký `results/run_log.txt`). Chương trình không truy cập mạng và không dùng đường dẫn tuyệt đối.
 
 Chạy riêng các mô-đun khảo sát của Adam (nếu cần kiểm tra độc lập):
 
@@ -99,10 +99,10 @@ python -m src.analysis.compare
 ### 3. Chạy kiểm thử
 
 ```powershell
-python -m pytest -q
+pytest -q
 ```
 
-Có thể chạy trực tiếp `pytest -q` từ thư mục gốc.
+*(Tệp `pytest.ini` ở thư mục gốc đã cấu hình `pythonpath = .` nên chạy trực tiếp `pytest -q` từ thư mục gốc.)*
 
 ## Cau truc thu muc
 
@@ -180,20 +180,19 @@ Toàn bộ phiên bản được cố định trong [requirements.txt](requireme
 | `matplotlib` | `3.11.2` | Vẽ và lưu các đồ thị kết quả (`.png`) |
 | `pytest` | `9.2.0` | Chạy bộ kiểm thử tự động trong `tests/` |
 
-Các thuật toán tối ưu (`sgd`, `adagrad`, `rmsprop`, `adam`) được cài đặt trực tiếp bằng NumPy trong `src/optimizers/` để kiểm soát chặt chẽ kiểu dữ liệu (`float64`/`float32`), tiêu chuẩn dừng chung và ghi nhận lịch sử theo từng tọa độ.
 
 ## Ket qua chinh
 
-Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư mục `results/`:
+Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư mục `results/` (đủ 4 thuật toán, `440` dòng trong `results/ket_qua.csv`):
 
-| Hạng mục | Nguồn trong `results/` | Kết quả đo được hiện tại |
+| Hạng mục | Nguồn trong `results/` | Kết quả đo được |
 |---|---|---|
-| Kiểm chứng nghiệm đối chứng | `results/tables/reference_check.csv` | 11 bài toán (A, B, C và ca nghịch SGD) đều có `ref_success = True` |
-| Hiệu chỉnh `lr` cho Adam (hạt giống tách rời) | `results/tables/adam_calibration.csv` | `lr = 0.3` hội tụ `21/21` cấu hình, trung bình `122.5` bước (`median_rel_err = 9.794e-04`) |
-| Thí nghiệm nghịch 1 — Hessian xoay ($\kappa = 1000$, Adam `lr = 0.3`) | `results/tables/adam_weakness_rotation.csv`, `results/figures/H2_hessian_rotation_trajectory.png` | Tại $\theta = 0^\circ$ ($r_{\mathrm{off}} = 0$): ~122 bước; tại $\theta = 15^\circ$ ($r_{\mathrm{off}} = 0.351$): ~500–684 bước dù $\kappa(A)$ không đổi |
-| Thí nghiệm nghịch 2 — Ca tổng hữu hạn đẳng hướng ($c_i \in \{0.9, 1.1\}$, Adam `lr = 0.3`) | `results/tables/adam_weakness_sgd_ce.csv` | Adam cần ~945–959 bước để đạt $\tau = 10^{-3}$ (đối chiếu lý thuyết SGD $\eta = 1$ co $0.1\times$/bước, đạt ngưỡng sau 3 bước) |
-| Thực nghiệm chung | `results/ket_qua.csv`, `results/tables/summary.csv` | 440 lượt gồm bốn thuật toán, 11 cấu hình và 10 seed. |
-| Khảo sát ε, gradient nhỏ và bất định | `results/tables/epsilon_summary.csv`, `precision_errors.csv`, `bootstrap_adam_sgd.csv` và các hình H5, H6, H8 | Bảng và hình nguồn cho notebook và báo cáo. |
+| Kiểm chứng nghiệm đối chứng | `results/tables/reference_check.csv` | `11/11` bài toán (A, B, C và ca nghịch SGD) đều có `ref_success = True` |
+| Hessian chéo $\kappa = 1000$ (`quad_d64_k1000_ang0`) | `results/tables/decision.csv` | **Adam** thắng: `10/10` hội tụ, TB `122.6` bước (`3.45 ms`); AdaGrad `1441.8` bước (`8/10`); RMSProp `1328.3` bước (`4/10`); SGD `2000.0` bước (`0/10`, `med_err = 3.72e-03`) |
+| Thí nghiệm nghịch 1 — Hessian xoay $45^\circ$ (`r_off = 0.7026`) | `results/tables/decision.csv`, `results/figures/H2_hessian_rotation_trajectory.png` | **Adam** chậm đi ~8.4 lần (từ `122.6` lên `1024.7` bước, `35.77 ms`); **SGD** giữ nguyên sai số `3.72e-03` (bất biến dưới phép xoay trực giao) |
+| Dữ liệu thưa 95% (`logit_n1000_d64_sp95`) | `results/tables/decision.csv`, `results/figures/H4_logistic_sparsity.png` | **Adam** `10/10` (`122.9` bước, `9.04 ms`); AdaGrad `9/10` (`1092.3` bước); RMSProp & SGD `0/10` |
+| Thí nghiệm nghịch 2 — Ca đẳng hướng (`sgd_ce_d64`, $\kappa = 1$) | `results/tables/decision.csv`, `results/figures/H8_bootstrap_adam_sgd.png` | **SGD** thắng áp đảo: `10/10` hội tụ sau TB `3.9` bước (`0.19 ms`, `med_err = 1.00e-04`), trong khi **Adam** cần `951.9` bước (`44.28 ms`) — chậm hơn ~244 lần về số bước |
+| Tổng hợp chi phí & bộ nhớ đỉnh trung bình | `results/tables/pros_cons.csv`, `results/figures/H7_complexity_loglog.png` | Bộ nhớ đỉnh TB: SGD `7.90 KB` < AdaGrad `9.37 KB` < RMSProp `9.87 KB` < Adam `12.18 KB` (khớp số vector trạng thái 1, 2, 2, 3) |
 
 ## Moi truong va han che da biet
 
@@ -203,12 +202,12 @@ Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư m
 |---|---|
 | Phiên bản Python | Python 3.13.5 |
 | Hệ điều hành | Windows 11 (CPU) |
-| Thời gian chạy `scripts/run_all.py` | Xem [nhật ký chạy](results/run_log.txt). |
-| Kiểm thử | 12 bài kiểm thử đạt, gồm kiểm thử tích hợp lệnh chạy chuẩn. |
+| Thời gian chạy `scripts/run_all.py` đã đo | `188.288` giây (~3.1 phút cho toàn bộ 4 thuật toán, bảng và hình `H1`–`H8`; giới hạn chính thức < 15 phút trên CPU) |
+| Thời gian chạy `pytest -q` | `1.00` giây (`19 passed, 4 subtests passed`; giới hạn < 3 phút) |
 | Hạt giống cơ sở (`seed`) | `42` (10 hạt giống thực nghiệm `1042..1051`, đọc từ `config.yaml`) |
 
 ### Hạn chế đã biết
 
-1. **Tính không xác định của thời gian và bộ nhớ:** Kết quả số học (`sai_so`, `so_vong_lap`, `trang_thai`) hoàn toàn xác định giữa hai lần chạy cùng `config.yaml`, nhưng `thoi_gian_s` và `bo_nho_byte` phụ thuộc trạng thái hệ điều hành/CPU nên được báo cáo dưới dạng trung bình kèm độ phân tán trên nhiều hạt giống.
+1. **Tính không xác định của thời gian và bộ nhớ:** Kết quả số học (`sai_so`, `so_vong_lap`, `trang_thai`) hoàn toàn xác định giữa hai lần chạy cùng `config.yaml`, nhưng `thoi_gian_s` và `bo_nho_byte` phụ thuộc trạng thái hệ điều hành/CPU nên được báo cáo dưới dạng trung bình/trung vị kèm độ phân tán trên nhiều hạt giống.
 2. **Dữ liệu tổng hợp có kiểm soát:** Các bài toán được thiết kế để cô lập từng đặc tính số học ($\kappa(A)$, $r_{\mathrm{off}}$, độ thưa, $\delta$), chưa phản ánh đầy đủ bề mặt mất mát phi lồi của mạng học sâu nhiều lớp.
-3. **Phạm vi so sánh:** H8 dùng chuỗi lô chung trong ca tổng hữu hạn. Các ca dùng gradient đầy đủ có bảng Adam–GD riêng. Bước học của từng lượt được ghi trong `results/ket_qua.csv`.
+3. **Bước học cố định theo từng thuật toán:** Trong cùng họ bài toán, mỗi thuật toán giữ cố định bước học đã chọn từ tập hạt giống hiệu chỉnh (riêng ca nghịch đẳng hướng `sgd_ce_d64` dùng `sgd_lr: 1.0` đọc từ `config.yaml` để kiểm chứng hệ số co lý thuyết $0.1\times$/bước của SGD).
