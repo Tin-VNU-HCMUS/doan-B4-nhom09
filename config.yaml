@@ -81,6 +81,11 @@ rmsprop_calibration:
   seed_offset: 10000
   num_seeds: 3
 complexity_dims: [64, 128, 256, 512]
+complexity:
+  num_seeds: 5
+  fixed_steps: 100
+  measure_time_to_tol: false
+  sgd_lr: 0.01
 bootstrap:
   n_resamples: 2000
   confidence: 0.95
