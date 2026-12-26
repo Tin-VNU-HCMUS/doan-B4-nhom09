@@ -1,0 +1,111 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu,seed,so_vong_lap,trang_thai,nguoi_phu_trach,config_id,epsilon
+adagrad,quadratic_d64_k1_ang0,64,9.966281014340e-04,0.040056800,5336,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1042,1098,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.979826656562e-04,0.050463800,5336,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1043,1602,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.962610873370e-04,0.040436400,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1044,1118,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,1.027688052652e-03,0.059969500,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1045,2000,max_iter,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.980591853087e-04,0.034953100,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1046,1162,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,1.217769266661e-03,0.050505600,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1047,2000,max_iter,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.975195806846e-04,0.043086100,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1048,1632,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.985953952688e-04,0.032138500,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1049,1113,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.985087481366e-04,0.031790400,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1050,1216,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k1_ang0,64,9.969445468391e-04,0.038908800,5288,kappa=1.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1051,1477,converged,Tran Thai Toan,quad_d64_k1_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.966281007628e-04,0.030145000,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1042,1098,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.979826653136e-04,0.042156700,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1043,1602,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.962610867349e-04,0.029089300,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1044,1118,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,1.027688052356e-03,0.052824400,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1045,2000,max_iter,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.980591846451e-04,0.031851300,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1046,1162,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,1.217769266344e-03,0.052405700,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1047,2000,max_iter,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.975195802979e-04,0.042763500,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1048,1632,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.985953949342e-04,0.027533400,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1049,1113,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.985087475959e-04,0.034071600,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1050,1216,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k100_ang0,64,9.969445465472e-04,0.038799100,5288,kappa=100.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1051,1477,converged,Tran Thai Toan,quad_d64_k100_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.966281007533e-04,0.029133000,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1042,1098,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.979826652858e-04,0.040393900,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1043,1602,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.962610866684e-04,0.029543800,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1044,1118,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,1.027688052353e-03,0.051898900,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1045,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.980591846409e-04,0.030661200,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1046,1162,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,1.217769266341e-03,0.051237400,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1047,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.975195802977e-04,0.041029000,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1048,1632,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.985953948497e-04,0.029656500,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1049,1113,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.985087475778e-04,0.030369000,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1050,1216,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang0,64,9.969445465291e-04,0.037958800,5168,kappa=1000.000;r_off=0.0000;angle=0.0;ref_res=0.000e+00,1051,1477,converged,Tran Thai Toan,quad_d64_k1000_ang0,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,3.014055654444e-01,0.087301000,5168,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1042,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,3.386255873678e-01,0.020100900,5168,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1043,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,4.157240886778e-01,0.018366200,5168,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1044,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,2.995440898065e-01,0.017575900,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1045,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,4.408420705664e-01,0.017072900,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1046,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,3.752565457401e-01,0.019100500,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1047,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,3.248386782745e-01,0.018508600,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1048,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,4.634127931361e-01,0.016796000,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1049,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,4.285644206284e-01,0.017441700,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1050,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang15,64,2.832431988506e-01,0.016549700,5200,kappa=1000.000;r_off=0.3513;angle=15.0;ref_res=1.025e-13,1051,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang15,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,2.857275835004e-01,0.016748100,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1042,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.508535267048e-01,0.018057700,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1043,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.552645920303e-01,0.019822800,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1044,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.223046575501e-01,0.017362500,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1045,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,4.243931308254e-01,0.017372000,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1046,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.392012939490e-01,0.018547300,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1047,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,2.285920987859e-01,0.016883000,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1048,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,4.329636801217e-01,0.017011700,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1049,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.711968968080e-01,0.016878800,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1050,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang30,64,3.327047001294e-01,0.016475700,5200,kappa=1000.000;r_off=0.6085;angle=30.0;ref_res=1.482e-13,1051,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang30,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,2.571095263366e-01,0.017708700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1042,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.382603345031e-01,0.017585700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1043,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,2.935587480819e-01,0.018693700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1044,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.383304996521e-01,0.020054700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1045,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.945973862491e-01,0.017914600,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1046,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,2.862976098575e-01,0.018639300,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1047,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,1.783589597007e-01,0.060064700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1048,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.806907825735e-01,0.051190600,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1049,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.048735261919e-01,0.057784900,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1050,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,quadratic_d64_k1000_ang45,64,3.667496074911e-01,0.057607700,5200,kappa=1000.000;r_off=0.7026;angle=45.0;ref_res=1.177e-13,1051,2000,max_iter,Tran Thai Toan,quad_d64_k1000_ang45,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.964398539320e-04,0.373652800,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1042,1420,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.993758561788e-04,0.132453100,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1043,1472,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.980408205405e-04,0.121623700,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1044,1486,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.983225804938e-04,0.067789600,29168,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1045,807,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.982816344168e-04,0.105702500,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1046,1027,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.995076523975e-04,0.091626900,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1047,1138,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.950144543174e-04,0.061317400,29168,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1048,740,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.993336616481e-04,0.084403300,29168,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1049,1014,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,2.358657961450e-03,0.168017400,29200,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1050,2000,max_iter,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp80,64,9.986643133107e-04,0.060443300,29168,target_sp=0.80;actual_sp=0.8009;l2=0.01;ref_grad=2.171e-11;ref_bound=2.171e-09,1051,768,converged,Tran Thai Toan,logit_n1000_d64_sp80,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.976860931796e-04,0.107824200,29200,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1042,1303,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.996611503936e-04,0.172260100,29200,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1043,1115,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.989014494802e-04,0.102983200,29200,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1044,1235,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.973229991696e-04,0.063513500,29168,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1045,739,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.977733478727e-04,0.138310900,29200,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1046,1200,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.998357668844e-04,0.098038000,29168,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1047,952,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.970021427995e-04,0.117900400,29168,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1048,943,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.997429091141e-04,0.060964200,29168,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1049,716,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,2.744531860610e-03,0.249819000,29200,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1050,2000,max_iter,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,logistic_n1000_d64_sp95,64,9.930231496674e-04,0.058065500,29168,target_sp=0.95;actual_sp=0.9494;l2=0.01;ref_grad=1.231e-09;ref_bound=1.231e-07,1051,720,converged,Tran Thai Toan,logit_n1000_d64_sp95,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.108690474300e-01,0.044893800,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1042,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.023875387554e-01,0.040884800,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1043,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.172225833418e-01,0.044022800,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1044,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,9.664926398244e-02,0.044493200,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1045,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.151041955773e-01,0.046586600,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1046,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,9.148314106843e-02,0.044862100,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1047,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.233919924839e-01,0.046811600,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1048,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.149023376910e-01,0.045155200,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1049,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,1.043662918661e-01,0.044916600,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1050,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-06,64,9.981178646529e-02,0.045752200,5200,delta=1e-06;n_small=32;ref_res=0.000e+00,1051,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-06,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,6.998876941723e-01,0.044193300,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1042,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,6.276187439442e-01,0.045795900,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1043,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,7.378617205662e-01,0.042336500,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1044,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,6.243355271811e-01,0.043727900,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1045,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,7.216639077250e-01,0.044360600,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1046,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,5.866469713998e-01,0.046626200,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1047,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,7.405907653256e-01,0.044461100,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1048,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,7.342929487103e-01,0.045452000,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1049,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,6.862349298799e-01,0.047139800,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1050,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,tiny_grad_d64_delta1e-08,64,6.671182968991e-01,0.043160300,5200,delta=1e-08;n_small=32;ref_res=0.000e+00,1051,2000,max_iter,Tran Thai Toan,tiny_d64_delta1e-08,1e-08
+adagrad,sgd_counterexample_d64,64,8.575652790317e-01,0.084856300,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1042,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.570251136530e-01,0.086313600,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1043,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.572104872684e-01,0.085371500,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1044,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.574629185410e-01,0.085575100,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1045,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.568434613345e-01,0.082919200,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1046,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.572272130057e-01,0.084972100,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1047,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.580746755574e-01,0.082577600,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1048,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.576611449844e-01,0.084286400,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1049,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.566685027829e-01,0.077384000,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1050,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
+adagrad,sgd_counterexample_d64,64,8.571671806396e-01,0.081798400,5304,"mode=stochastic_shared_idx;c_values=[0.9, 1.1];scale=[1e-02,1e+02];ref_res=0.000e+00",1051,2000,max_iter,Tran Thai Toan,sgd_ce_d64,1e-08
