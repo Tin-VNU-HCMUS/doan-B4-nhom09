@@ -9,3 +9,4 @@ logistic_n1000_d64_sp80,logistic,64,,,0.01,,,0.80090625,2.171411984696445e-11,2.
 logistic_n1000_d64_sp95,logistic,64,,,0.01,,,0.9494375,1.231388361315206e-09,1.231388361315206e-07,True
 tiny_grad_d64_delta1e-06,tiny_gradient,64,1000000.0,1000000.0,1e-06,1.0,0.0,,0.0,0.0,True
 tiny_grad_d64_delta1e-08,tiny_gradient,64,100000000.0,100000000.0,1e-08,1.0,0.0,,0.0,0.0,True
+sgd_counterexample_d64,sgd_counterexample,64,1.0,1.0,1.0,1.0,0.0,,0.0,0.0,True
