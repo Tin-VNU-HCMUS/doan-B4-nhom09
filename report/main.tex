@@ -228,32 +228,32 @@ bottom=2.2cm, footskip=1cm]{geometry}
 	borderline west={3pt}{0pt}{dblue},
 	attach boxed title to top left={xshift=4mm,yshift=-3mm},
 	boxed title style={colback=dblue,colframe=dblue,arc=3pt,boxrule=0pt},
-	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faLightbulbO\ #1},top=4mm}
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\mdseries\faLightbulbO\ \bfseries #1},top=4mm}
 
 % --- Hộp định nghĩa (xanh lá, vạch trái) ---
 \newtcolorbox{infobox}[1]{common,colback=lgreen,colframe=lgreen,boxrule=0pt,arc=3pt,
 	borderline west={3pt}{0pt}{dgreen},
 	attach boxed title to top left={xshift=4mm,yshift=-3mm},
 	boxed title style={colback=dgreen,colframe=dgreen,arc=3pt,boxrule=0pt},
-	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faInfoCircle\ #1},top=4mm}
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\mdseries\faInfoCircle\ \bfseries #1},top=4mm}
 
 % --- Hộp lưu ý (cam). Tiêu đề mặc định: "Lưu ý" ---
 \newtcolorbox{notebox}[1][Lưu ý]{common,colback=orangebg,colframe=orangec,boxrule=0.8pt,arc=3pt,
 	attach boxed title to top left={xshift=4mm,yshift=-3mm},
 	boxed title style={colback=orangec,colframe=orangec,arc=3pt,boxrule=0pt},
-	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faInfoCircle\ #1},top=4mm}
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\mdseries\faInfoCircle\ \bfseries #1},top=4mm}
 
 % --- Hộp mở rộng (tím). Tiêu đề mặc định: "Mở rộng" ---
 \newtcolorbox{extbox}[1][Mở rộng]{common,colback=extbg,colframe=extc,boxrule=0.8pt,arc=3pt,
 	attach boxed title to top left={xshift=4mm,yshift=-3mm},
 	boxed title style={colback=extc,colframe=extc,arc=3pt,boxrule=0pt},
-	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faRocket\ #1},top=4mm}
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\mdseries\faRocket\ \bfseries #1},top=4mm}
 
 % --- Hộp cảnh báo (đỏ). Tiêu đề mặc định: "Cạm bẫy" ---
 \newtcolorbox{warnbox}[1][Cạm bẫy]{common,colback=warnbg,colframe=warnc,boxrule=0.8pt,arc=3pt,
 	attach boxed title to top left={xshift=4mm,yshift=-3mm},
 	boxed title style={colback=warnc,colframe=warnc,arc=3pt,boxrule=0pt},
-	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faExclamationTriangle\ #1},top=4mm}
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\mdseries\faExclamationTriangle\ \bfseries #1},top=4mm}
 
 % --- Hộp đề bài ---
 \newtcolorbox{mybox}[2][]{
@@ -429,13 +429,17 @@ bottom=2.2cm, footskip=1cm]{geometry}
 %  NỘI DUNG
 % =====================================================================
 \begin{document}
+    \renewcommand{\tablename}{Bảng}
+    \renewcommand{\figurename}{Hình}
+    \hypersetup{pageanchor=false}
 	\renewcommand{\baselinestretch}{1}
 
-	% Lưu ý giới hạn 10 trang (mục 8.2 kế hoạch): nếu vượt 10 trang thì bỏ comment trang bìa rời
+
 	\input{cover-page.sty}
 	\pagebreak
 
-	\section*{MỤC LỤC}
+	\hypersetup{pageanchor=true}
+    \begin{center}\Large\bfseries MỤC LỤC\end{center}
 	\addcontentsline{toc}{section}{MỤC LỤC}
 
 	\begin{tcolorbox}[academicTOC={B4. Adam mạnh ở đâu và yếu ở đâu?}]

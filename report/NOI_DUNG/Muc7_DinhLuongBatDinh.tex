@@ -1,22 +1,22 @@
 \subsection{Phương pháp định lượng bất định bằng bootstrap ghép cặp}
 
-Do điểm khởi tạo $x_0$ và chuỗi chỉ số lô ngẫu nhiên đều là các biến ngẫu nhiên phụ thuộc vào hạt giống, kết quả từ một lần chạy đơn lẻ chỉ là một thể hiện (realization) và không đủ cơ sở suy diễn thống kê để khẳng định ưu thế giữa hai thuật toán. Trong đồ án cuối kỳ của nhóm em (\code{src/analysis/bootstrap.py}), nhóm em áp dụng phương pháp \textbf{ước lượng khoảng tin cậy bootstrap phân vị ghép cặp phi tham số}  trên mẫu gồm $S = 10$ hạt giống độc lập (\code{1042..1051}). Thiết kế \emph{ghép cặp} trên cùng điểm khởi tạo $x_0^{(s)}$ và cùng chuỗi lô giúp loại bỏ thành phần phương sai nhiễu liên hạt giống (between-seed variance), qua đó thu hẹp độ rộng khoảng tin cậy và tăng lực kiểm định so với thiết kế hai mẫu độc lập.
+Do điểm khởi tạo $x_0$ và chuỗi chỉ số lô ngẫu nhiên đều là các biến ngẫu nhiên phụ thuộc vào hạt giống, kết quả từ một lần chạy đơn lẻ chỉ là một thể hiện (realization) và không đủ cơ sở suy diễn thống kê để khẳng định ưu thế giữa hai thuật toán. Trong đồ án cuối kỳ của nhóm em (\code{src/analysis/bootstrap.py}), nhóm em áp dụng phương pháp \textbf{ước lượng khoảng tin cậy bootstrap phân vị ghép cặp phi tham số}  trên mẫu gồm $S = 10$ hạt giống độc lập (\code{1042..1051}). Với mỗi hạt giống, hai thuật toán dùng cùng $x_0$ và cùng chuỗi lô nếu có. Cách ghép cặp này giữ cố định điều kiện đầu khi tính chênh lệch. Nếu số bước của hai thuật toán có hiệp phương sai dương, phương sai của hiệu giảm so với lấy mẫu độc lập.
 
 Cụ thể, trên cùng một cấu hình bài toán, với mỗi hạt giống $s \in \{1, \dots, S\}$, gọi $K_{A,s}$ và $K_{B,s}$ lần lượt là số vòng lặp để hai thuật toán $A$ và $B$ đạt ngưỡng sai số dừng $\tau = 10^{-3}$ (quy ước $K_{\cdot, s} = \infty$ nếu không hội tụ trong ngân sách $K = 2000$). Do quá trình quan sát bị \emph{kiểm duyệt phải} (right-censored) tại $K$, nhóm em định nghĩa biến ngẫu nhiên hiệu số bước ghép cặp có chặn $D_s$ và ước lượng điểm trung bình mẫu $\bar{D}$ cho kỳ vọng tổng thể $\mu_D = \mathbb{E}[D]$:
 \begin{equation}\label{eq:paired_diff}
 	D_s = \min(K_{A,s}, K) - \min(K_{B,s}, K), \qquad \bar{D} = \frac{1}{S} \sum_{s=1}^{S} D_s.
 \end{equation}
-Theo quy ước này, $D_s < 0$ biểu thị thuật toán $A$ hội tụ nhanh hơn $B$ trên cùng thể hiện ngẫu nhiên thứ $s$. Không đặt giả định phân phối chuẩn lên $D_s$, nhóm em xây dựng hàm phân phối tích lũy thực nghiệm $\hat{F}_S$ từ mẫu quan sát $\{D_1, \dots, D_S\}$, rút $B = 2000$ mẫu bootstrap độc lập có hoàn lại cỡ $S$ (với hạt giống cố định từ \code{config.yaml}) để thu đượclũy hàm phân phối tích lũy thực nghiệm của thống kê $\bar{D}^{*(b)}$ ($b = 1, \dots, B$), từ đó xác định khoảng tin cậy phân vị mức $1 - \alpha = 95\%$ ($\alpha = 0{,}05$):
+Theo quy ước này, $D_s < 0$ biểu thị thuật toán $A$ hội tụ nhanh hơn $B$ trên cùng thể hiện ngẫu nhiên thứ $s$. Không đặt giả định phân phối chuẩn lên $D_s$, nhóm em xây dựng hàm phân phối tích lũy thực nghiệm $\hat{F}_S$ từ mẫu quan sát $\{D_1, \dots, D_S\}$, rút $B = 2000$ mẫu bootstrap độc lập có hoàn lại cỡ $S$ (với hạt giống cố định từ \code{config.yaml}) để ước lượng phân phối của thống kê $\bar{D}^{*(b)}$ ($b = 1, \dots, B$), từ đó xác định khoảng tin cậy phân vị mức $1 - \alpha = 95\%$ ($\alpha = 0{,}05$):
 \begin{equation}\label{eq:boot_ci}
 	\mathrm{CI}_{95\%}(\mu_D) = \left[ Q_{\alpha/2}(\bar{D}^*),\, Q_{1 - \alpha/2}(\bar{D}^*) \right] = \left[ Q_{0{,}025}(\bar{D}^*),\, Q_{0{,}975}(\bar{D}^*) \right],
 \end{equation}
 trong đó $Q_p(\bar{D}^*)$ là phân vị mẫu bậc $p$ của $\{\bar{D}^{*(1)}, \dots, \bar{D}^{*(B)}\}$.
 
-\textbf{Liên hệ với kiểm định giả thuyết thống kê:} Nhờ tính đối ngẫu giữa khoảng tin cậy và kiểm định giả thuyết, $\mathrm{CI}_{95\%}(\mu_D)$ tương ứng trực tiếp với bài toán kiểm định hai phía ở mức ý nghĩa $\alpha = 0{,}05$:
+\textbf{Diễn giải theo giả thuyết về số bước có chặn.} Nhóm xét hai giả thuyết
 \[
 H_0:\; \mu_D = 0 \quad (\text{hai thuật toán không khác biệt về số bước trung bình}) \qquad \text{đối với} \qquad H_1:\; \mu_D \neq 0.
 \]
-Nếu $0 \notin \mathrm{CI}_{95\%}(\mu_D)$, nhóm em bác bỏ $H_0$ ở mức ý nghĩa $5\%$ và kết luận sự chênh lệch có ý nghĩa thống kê (đồng thời định lượng trực tiếp độ lớn hiệu ứng $\mu_D$); ngược lại, nếu $0 \in \mathrm{CI}_{95\%}(\mu_D)$, chưa đủ bằng chứng thống kê để bác bỏ $H_0$.
+Khi khoảng phân vị không chứa $0$, dấu của hai đầu mút cho biết hướng chênh lệch được dữ liệu ủng hộ. Đây là suy luận xấp xỉ ở mức danh nghĩa $95\%$ cho từng cấu hình. Với 10 cặp, mức sai lầm loại I thực tế có thể khác $5\%$. Nếu khoảng chứa $0$, dữ liệu chưa đủ để phân biệt hai trung bình.
 
 \textbf{Các giả định thống kê và cơ chế chống diễn giải sai:} Suy diễn trên dựa vào hai giả định: (i) các quan sát ghép cặp $D_1, \dots, D_S$ độc lập và cùng phân phối (i.i.d.); và (ii) hàm phân phối thực nghiệm $\hat{F}_S$ xấp xỉ đủ tốt phân phối tổng thể chưa biết $F$ ở cỡ mẫu hữu hạn $S = 10$. Ngoài ra, vì phép chặn tại $K = 2000$ có thể tạo ra độ lệch kiểm duyệt khi một hoặc cả hai thuật toán không hội tụ, nhóm em luôn báo cáo song song \emph{tỉ lệ hội tụ} của từng thuật toán bên cạnh $\bar{D}$ và $\mathrm{CI}_{95\%}$.
 
@@ -53,7 +53,7 @@ Bảng~\ref{tab:bootstrap_ci} và hai đồ thị Hình~\ref{fig:H8}, Hình~\ref
 	}
 \end{table}
 
-Trên toàn bộ 11 cấu hình, không có khoảng tin cậy $95\%$ nào chứa giá trị $0$, chứng tỏ sự chênh lệch giữa Adam và GD/SGD đều có ý nghĩa thống kê rất rõ rệt. Đáng chú ý, trên họ bài toán xoay Hessian (\code{ang0} $\to$ \code{ang45}), độ rộng khoảng tin cậy của Adam mở rộng hơn $120$ lần (từ $1{,}9$ bước ở $0^\circ$ lên $232{,}2$ bước ở $45^\circ$), phản ánh sự nhạy cảm mạnh của quỹ đạo Adam với hướng khởi tạo khi các phương riêng bị xoay lệch trục.
+Cả 11 khoảng riêng lẻ cho Adam so với GD/SGD đều nằm về một phía của $0$. Nhóm chưa hiệu chỉnh cho nhiều phép so sánh, nên mức danh nghĩa $95\%$ chỉ áp dụng cho từng khoảng. Đáng chú ý, trên họ bài toán xoay Hessian (\code{ang0} $\to$ \code{ang45}), độ rộng khoảng tin cậy của chênh lệch Adam và GD mở rộng hơn $120$ lần (từ $1{,}9$ bước ở $0^\circ$ lên $232{,}2$ bước ở $45^\circ$), phản ánh sự nhạy cảm mạnh của quỹ đạo Adam với hướng khởi tạo khi các phương riêng bị xoay lệch trục.
 
 \begin{figure}[htbp]
 	\centering
@@ -75,7 +75,7 @@ Trên toàn bộ 11 cấu hình, không có khoảng tin cậy $95\%$ nào chứ
 
 \subsection{Kiểm tra độ phủ bằng mô phỏng lặp và hoàn cảnh khoảng tin cậy mất độ tin cậy}
 
-Để đạt mức đánh giá chặt chẽ cho tiêu chí định lượng bất định, nhóm em không chỉ dừng ở việc tính khoảng tin cậy mà còn kiểm tra trực tiếp \textbf{tỉ lệ phủ thực nghiệm (\term{observed coverage})} của bootstrap phân vị bằng mô phỏng lặp \code{coverage_simulation} trên $1000$ thử nghiệm độc lập ở ba cỡ mẫu $S \in \{5, 10, 30\}$ với hiệu thực bằng $1{,}0$ (\code{results/tables/bootstrap_coverage.csv}, Bảng~\ref{tab:boot_cov}).
+Để đạt mức đánh giá chặt chẽ cho tiêu chí định lượng bất định, nhóm em không chỉ dừng ở việc tính khoảng tin cậy mà còn kiểm tra trực tiếp \textbf{tỉ lệ phủ thực nghiệm (\term{observed coverage})} của bootstrap phân vị bằng mô phỏng lặp \code{coverage_simulation} với mô hình chuẩn ghép cặp, mỗi cặp có một thành phần ngẫu nhiên chung và hai nhiễu riêng độc lập. Nhóm thực hiện $1000$ lần lặp cho từng cỡ mẫu $S \in \{5, 10, 30\}$ với hiệu thực bằng $1{,}0$ (\code{results/tables/bootstrap_coverage.csv}, Bảng~\ref{tab:boot_cov}).
 
 \begin{table}[H]
 	\centering
@@ -86,7 +86,7 @@ Trên toàn bộ 11 cấu hình, không có khoảng tin cậy $95\%$ nào chứ
 	\footnotesize
 	\begin{tabular}{@{}ccccc@{}}
 		\toprule
-		\textbf{Cỡ mẫu ($S$ hạt giống)} & \textbf{Mức tin cậy danh nghĩa} & \textbf{Độ phủ thực tế} & \textbf{Sai số chuẩn Monte Carlo} & \textbf{Độ rộng trung bình} \\
+		\textbf{Số hạt giống} & \textbf{Mức danh nghĩa} & \textbf{Độ phủ thực tế} & \textbf{Sai số chuẩn Monte Carlo} & \textbf{Độ rộng trung bình} \\
 		\midrule
 		$S = 5$  & $95{,}0\%$ & $\mathbf{84{,}4\%}$ & $1{,}15\%$ & $2{,}032$ \\
 		$S = 10$ & $95{,}0\%$ & $\mathbf{89{,}8\%}$ & $0{,}96\%$ & $1{,}591$ \\
@@ -98,8 +98,8 @@ Trên toàn bộ 11 cấu hình, không có khoảng tin cậy $95\%$ nào chứ
 \begin{warnbox}[Điều kiện suy giảm độ tin cậy của khoảng tin cậy bootstrap]
 	Từ Bảng~\ref{tab:boot_cov} và Bảng~\ref{tab:bootstrap_ci}, nhóm em chỉ rõ \textbf{ba hoàn cảnh thực tế} làm khoảng tin cậy bootstrap ghép cặp mất độ tin cậy nếu diễn giải thiếu thận trọng:
 	\begin{enumerate}
-		\item \emph{Cỡ mẫu hạt giống nhỏ ($S = 5$ hoặc $S = 10$):} Phương pháp phân vị có xu hướng \textbf{thiếu độ phủ (under-coverage)} rõ rệt: tại $S = 5$, độ phủ thực tế chỉ đạt $84{,}4\%$ (thấp hơn $10{,}6$ điểm phần trăm so với mức danh nghĩa $95\%$); tại $S = 10$ (cỡ mẫu đồ án), độ phủ đạt $89{,}8\%$, và chỉ tiến gần $95\%$ khi tăng lên $S = 30$ ($93{,}1\%$).
-		\item \emph{Hiện tượng kiểm duyệt chạm trần ($K = 2000$):} Khi một thuật toán thất bại ở $10/10$ hạt giống (như GD trên \code{quad_d64_k1000_ang0} hay \code{tiny_d64_delta1e-08}), số bước của nó bị ghim cứng bằng $2000$, làm phương sai thành phần của nó bằng $0$ và khiến khoảng tin cậy có vẻ hẹp giả tạo ($[-1878{,}4;\, -1876{,}5]$), đồng thời chỉ phản ánh \emph{cận dưới} của độ chênh lệch thực.
-		\item \emph{Phân phối hai đỉnh khi tỉ lệ hội tụ lưng chừng:} Như RMSProp trên \code{quad_d64_k1000_ang0} ($4/10$ hội tụ quanh $\approx 330$ bước, $6/10$ chạm trần $2000$ bước), phân phối hiệu số bị lệch nặng hai cụm nên trung bình $\bar{D}$ nhạy cảm mạnh với tỉ lệ chạm trần; cần đọc kèm trung vị và tỉ lệ hội tụ.
+		\item \emph{Cỡ mẫu hạt giống nhỏ ($S = 5$ hoặc $S = 10$):} Phương pháp phân vị có xu hướng \textbf{thiếu độ phủ (under-coverage)} rõ rệt: trong mô phỏng chuẩn ghép cặp tại $S = 5$, độ phủ thực tế chỉ đạt $84{,}4\%$ (thấp hơn $10{,}6$ điểm phần trăm so với mức danh nghĩa $95\%$); tại $S = 10$ (cỡ mẫu đồ án), độ phủ đạt $89{,}8\%$, và chỉ tiến gần $95\%$ khi tăng lên $S = 30$ ($93{,}1\%$).
+		\item \emph{Hiện tượng kiểm duyệt chạm trần ($K = 2000$):} Khi một thuật toán thất bại ở $10/10$ hạt giống (như GD trên \code{quad_d64_k1000_ang0} hay \code{tiny_d64_delta1e-08}), số bước của nó bị ghim cứng bằng $2000$, làm phương sai thành phần của nó bằng $0$ và khiến khoảng tin cậy có vẻ hẹp giả tạo ($[-1878{,}4;\, -1876{,}5]$). Khoảng này ước lượng chênh lệch số bước có chặn. Dữ liệu chưa cho biết GD cần thêm bao nhiêu bước sau mốc $2000$.
+		\item \emph{Phân phối hai đỉnh khi tỉ lệ hội tụ lưng chừng:} Như RMSProp trên \code{quad_d64_k1000_ang0} ($4/10$ hội tụ trong $312$ đến $343$ bước, $6/10$ chạm trần $2000$ bước), phân phối hiệu số bị lệch nặng hai cụm nên trung bình $\bar{D}$ nhạy cảm mạnh với tỉ lệ chạm trần; cần đọc kèm trung vị và tỉ lệ hội tụ.
 	\end{enumerate}
 \end{warnbox}

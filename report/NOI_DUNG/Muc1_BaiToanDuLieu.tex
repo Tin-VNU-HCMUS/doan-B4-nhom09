@@ -73,7 +73,7 @@ Mọi đánh giá độ chính xác trong báo cáo của nhóm em đều dựa 
 	\caption{Kết quả kiểm chứng nghiệm đối chứng và đặc tính số học đo được cho 11 cấu hình bài toán (trích từ \code{results/tables/reference_check.csv}).}
 	\label{tab:ref_check}
 	\renewcommand{\arraystretch}{1.15}
-	\setlength{\tabcolsep}{4pt}
+	\setlength{\tabcolsep}{3.5pt}
 	\scriptsize
 	\begin{tabular}{@{}lcccccc@{}}
 		\toprule
@@ -195,11 +195,11 @@ Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo ki�
 			% ---------- TẦNG 5 ----------
 			\layer{t5}{-15.15}{2.95}{cE}{5}{SẢN PHẨM ĐẦU RA TÁI LẬP HOÀN TOÀN \& KIỂM CHỨNG TỰ ĐỘNG}
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (0.3,-16.08) {\ttl{\texttt{results/ket\_qua.csv}}\\ \ttl{(440 dòng)}\\[3pt]
-				+ 16 bảng CSV trong\\ \texttt{results/tables/} \& \texttt{run\_log.txt}};
+				+ 20 bảng CSV trong\\ \texttt{results/tables/} \& \texttt{run\_log.txt}};
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (6.25,-16.08) {\ttl{\texttt{results/figures/*.png}}\\[3pt]
 				10 đồ thị chuẩn 150 dpi\\ (\texttt{H1}--\texttt{H8}, quỹ đạo 2D)};
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (12.2,-16.08) {\ttl{Kiểm thử \& Tái lập}\\[3pt]
-				\texttt{pytest -q}: 22 passed (100\%)\\ \texttt{Nhom09\_DoAn.ipynb}\\ (chỉ gọi \texttt{src/})};
+                22 kiểm thử và 4 kiểm thử con đạt\\ \texttt{Nhom09\_DoAn.ipynb}\\ (đọc kết quả hoặc chạy lại)};
 			
 			% ---------- LIÊN KẾT ----------
 			\foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5} \draw[flow] (\a-s) -- (\b-n);

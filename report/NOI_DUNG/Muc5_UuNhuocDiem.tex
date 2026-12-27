@@ -59,21 +59,21 @@ Nhóm em trình bày \textbf{kết quả chính} của toàn bộ đồ án tron
 
 Kết quả trong Bảng~\ref{tab:main_result} kết hợp với Hình~\ref{fig:H1} và Hình~\ref{fig:H4} làm nổi bật ba quy luật số học rõ rệt:
 
-\textbf{1. Cơ chế tiền điều kiện đường chéo của Adam trên Hessian bất đẳng hướng (\code{adam_strength_diag.csv}):}
-Khi $\kappa(A)$ tăng gấp $1000$ lần từ $1 \to 100 \to 1000$ trên Hessian đường chéo, số bước trung bình của Adam \textbf{hầu như không đổi}: $122{,}6$ bước ở cả ba mức $\kappa$! Số liệu đo trực tiếp bước học hiệu dụng theo tọa độ trong \code{results/tables/adam_strength_diag.csv} giải thích nguyên nhân một cách định lượng: tỉ số bước học hiệu dụng trung vị giữa trục độ cong nhỏ nhất ($\lambda_{\min} = 1$) và trục độ cong lớn nhất ($\lambda_{\max} = \kappa$) tăng đúng tỉ lệ thuận với $\kappa$:
+\textbf{1. Bước học hiệu dụng của Adam trên Hessian đường chéo}
+Trên Hessian đường chéo, Adam cần trung bình $122{,}6$ bước ở cả ba mức $\kappa$. Để đo ảnh hưởng của độ cong, với mỗi hạt giống $s$, nhóm lấy trung bình bước học hiệu dụng theo thời gian trên tọa độ đầu và cuối, lần lượt được $a_s$ và $b_s$ (xem \code{results/tables/adam_strength_diag.csv}). Nhóm báo cáo trung vị của $a_s/b_s$ trên 10 hạt giống. Hai số trong ngoặc là trung vị riêng của $a_s$ và $b_s$. Khi $\kappa=1$, mọi trị riêng bằng nhau nên hai tọa độ chỉ khác nhau do khởi tạo.
 \begin{itemize}[leftmargin=1.2cm, rightmargin=1.2cm]
-	\item Tại $\kappa = 1$: $\efflr(\lambda_{\min}) / \efflr(\lambda_{\max}) = 1{,}75$ ($1{,}8021$ so với $1{,}1842$).
-	\item Tại $\kappa = 100$: tỉ số tăng lên $175{,}06$ ($1{,}8021$ so với $0{,}01184$), gấp đúng $100$ lần.
-	\item Tại $\kappa = 1000$: tỉ số tăng lên $1750{,}59$ ($1{,}8021$ so với $0{,}00118$), gấp đúng $1000$ lần.
+    \item $\kappa = 1$ cho tỉ số $1{,}75$ ($1{,}8021$ và $1{,}1842$).
+    \item $\kappa = 100$ cho tỉ số $175{,}06$ ($1{,}8021$ và $0{,}01184$).
+    \item $\kappa = 1000$ cho tỉ số $1750{,}59$ ($1{,}8021$ và $0{,}001184$). Nếu chia hai trung vị trước khi làm tròn, kết quả là $1521{,}83$.
 \end{itemize}
-Nhờ đó, tích $\efflr_i \cdot \lambda_i$ trên mọi trục tọa độ trở nên gần bằng nhau, triệt tiêu gần như hoàn toàn ảnh hưởng của $\kappa(A)$. Ngược lại, GD dùng một bước học chung $\eta^\star = 2/(1000+1) \approx 0{,}001998$ nên tại $\kappa = 1000$ hệ số co là $q = 999/1001 \approx 0{,}998$, đòi hỏi
+Các tỉ số trên tăng gần tỉ lệ thuận với $\kappa$, cho thấy bước học theo tọa độ của Adam bù được phần lớn chênh lệch độ cong trong thí nghiệm này. Với GD, tại $\kappa=1000$, bước học chung $\eta^\star=2/1001$ cho hệ số co xấu nhất $q=999/1001$. Cận lý thuyết bảo đảm đạt ngưỡng sau
 \[
 \left\lceil \frac{\ln(10^{-3})}{\ln(999/1001)} \right\rceil = 3454
 \]
-bước mới đạt $\tau = 10^{-3}$ (vượt trần $K = 2000$, chỉ còn sai số $3{,}68 \times 10^{-3}$).
+bước. Với giới hạn $K=2000$, sai số tương đối trung vị quan sát được là $3{,}68 \times 10^{-3}$, cao hơn ngưỡng $\tau=10^{-3}$.
 
 \textbf{2. Sự bất ngờ trên hồi quy logistic $\ell_2$ dữ liệu thưa (Hình~\ref{fig:H4}):}
-Khi độ thưa tăng từ $80\%$ lên $95\%$, ma trận đặc trưng $X$ chứa nhiều phần tử $0$ hơn nên độ cong cực đại $L = \dfrac{1}{4n}\|X\|_2^2 + \lambda$ giảm mạnh, kéo theo số điều kiện thực tế $L/\lambda$ của hàm mục tiêu nhỏ lại đáng kể. Nhờ chọn bước học theo độ cong $\eta^\star = 2/(L+\lambda)$, GD chỉ cần $17{,}2$ bước ($0{,}54\text{ ms}$) ở độ thưa $80\%$ và $10{,}7$ bước ($0{,}47\text{ ms}$) ở độ thưa $95\%$ để đạt ngưỡng sai số! Đáng chú ý, sau khi hiệu chỉnh $\eta = 1{,}0$, AdaGrad cũng rút xuống còn $23{,}5$ bước ($1{,}07\text{ ms}$, $10/10$ hội tụ), vượt qua Adam ($122{,}9$ bước, $4{,}10\text{ ms}$) hơn $5$ lần về số bước.
+Trên hai bộ dữ liệu đã sinh, khi độ thưa tăng từ $80\%$ lên $95\%$, cận $L=\|X\|_2^2/(4n)+\lambda$ giảm. Do đó, bước học GD toàn lô $\eta=1/L$ tăng từ $10{,}9757$ lên $28{,}2144$. GD chỉ cần $17{,}2$ bước ($0{,}54\text{ ms}$) ở độ thưa $80\%$ và $10{,}7$ bước ($0{,}47\text{ ms}$) ở độ thưa $95\%$ để đạt ngưỡng sai số! Đáng chú ý, sau khi hiệu chỉnh $\eta = 1{,}0$, AdaGrad cũng rút xuống còn $23{,}5$ bước ($1{,}07\text{ ms}$, $10/10$ hội tụ), vượt qua Adam ($122{,}9$ bước, $4{,}10\text{ ms}$) hơn $5$ lần về số bước.
 
 \begin{figure}[H]
 	\centering
@@ -108,28 +108,28 @@ Từ bảng tổng hợp \code{results/tables/pros_cons.csv} trên toàn bộ $1
 		\textbf{Thuật toán} & \textbf{Ưu điểm (kèm bằng chứng số liệu)} & \textbf{Nhược điểm (kèm bằng chứng số liệu)} \\
 		\midrule
 		\textbf{Adam} (Tín)
-		& \textbullet\ Hội tụ \textbf{100\%} trên cả 11/11 cấu hình, số bước TB thấp nhất ($405{,}2$ bước), thời gian TB nhanh nhất ($9{,}68\text{ ms}$).\\
-		& \textbullet\ Ổn định nhất trên cả bài toán xoay trục ($10/10$) lẫn gradient nhỏ $\delta = 10^{-8}$ ($121{,}9$ bước, tỉ số $\mathrm{eff\_lr}$ tự giãn $1750{,}6\times$).
-		& \textbullet\ Chi phí mỗi bước và bộ nhớ đỉnh cao nhất ($12{,}70\,\mu\text{s}$ tại $d=64$; bộ nhớ TB $12{,}06\text{ KB}$, gấp $1{,}56\times$ SGD).\\
-		& \textbullet\ Phụ thuộc hệ trục: xoay $45^\circ$ chậm đi $8{,}36\times$ ($1024{,}7$ bước); thua áp đảo SGD trên ca đẳng hướng ($951{,}9$ so với $3{,}9$ bước); mất hội tụ ($0\%$) khi $\varepsilon \ge 10^{-6}$ ở $\delta = 10^{-8}$. \\
+		& \textbullet\ Hội tụ \textbf{100\%} trên cả 11/11 cấu hình, số bước TB thấp nhất ($405{,}2$ bước), thời gian TB nhanh nhất ($9{,}68\text{ ms}$).\par
+          \textbullet\ Hội tụ $10/10$ ở từng góc xoay và trên gradient nhỏ $\delta=10^{-8}$ ($121{,}9$ bước). Trên Hessian chéo $\kappa=1000$, trung vị tỉ số bước học hiệu dụng đạt $1750{,}6$.
+		& \textbullet\ Chi phí mỗi bước và bộ nhớ đỉnh cao nhất ($12{,}70\,\mu\text{s}$ tại $d=64$; bộ nhớ TB $12{,}06\text{ KB}$, gấp $1{,}56\times$ SGD).\par
+		  \textbullet\ Phụ thuộc hệ trục: xoay $45^\circ$ chậm đi $8{,}36\times$ ($1024{,}7$ bước); thua áp đảo SGD trên ca đẳng hướng ($951{,}9$ so với $3{,}9$ bước); mất hội tụ ($0\%$) khi $\varepsilon \ge 10^{-6}$ ở $\delta = 10^{-8}$. \\
 		\midrule
 		\textbf{GD / SGD} (Trâm)
-		& \textbullet\ Chi phí mỗi bước và bộ nhớ thấp nhất ($8{,}97\,\mu\text{s}$ tại $d=64$; bộ nhớ TB $7{,}75\text{ KB}$).\\
-		& \textbullet\ \textbf{Bất biến dưới phép xoay trực giao} (sai số giữ nguyên $3{,}68 \times 10^{-3}$ từ $0^\circ$ đến $45^\circ$).\\
-		& \textbullet\ Thắng tuyệt đối trên bài toán đẳng hướng và điều kiện tốt: $1{,}0$ bước ($\kappa=1$), $3{,}9$ bước ($0{,}10\text{ ms}$) trên ca nghịch SGD, $10{,}7$ bước ($0{,}47\text{ ms}$) trên logistic thưa $95\%$.
-		& \textbullet\ Tỉ lệ hội tụ chung đạt $45{,}45\%$ (TB $1118{,}1$ bước, $14{,}25\text{ ms}$); suy sụp khi $\kappa$ lớn: $0/10$ hội tụ ở $\kappa = 1000$ và hoàn toàn đứng yên trên gradient nhỏ $\delta = 10^{-8}$ (sai số còn $1{,}00$).\\
-		& \textbullet\ Đòi hỏi biết trước cận độ cong $\lambda_{\max}$ để đặt bước học ổn định $\eta < 2/\lambda_{\max}$. \\
+		& \textbullet\ Chi phí mỗi bước và bộ nhớ thấp nhất ($8{,}97\,\mu\text{s}$ tại $d=64$; bộ nhớ TB $7{,}75\text{ KB}$).\par
+		  \textbullet\ \textbf{Bất biến dưới phép xoay trực giao} (sai số giữ nguyên $3{,}68 \times 10^{-3}$ từ $0^\circ$ đến $45^\circ$).\par
+		  \textbullet\ Thắng tuyệt đối trên bài toán đẳng hướng và điều kiện tốt: $1{,}0$ bước ($\kappa=1$), $3{,}9$ bước ($0{,}10\text{ ms}$) trên ca nghịch SGD, $10{,}7$ bước ($0{,}47\text{ ms}$) trên logistic thưa $95\%$.
+		& \textbullet\ Tỉ lệ hội tụ chung đạt $45{,}45\%$ (TB $1118{,}1$ bước, $14{,}25\text{ ms}$); suy sụp khi $\kappa$ lớn: $0/10$ hội tụ ở $\kappa = 1000$ và tiến rất chậm trên gradient nhỏ $\delta = 10^{-8}$ (sai số trung vị $0{,}99996$).\par
+		  \textbullet\ Đòi hỏi biết trước cận độ cong $\lambda_{\max}$ để đặt bước học ổn định $\eta < 2/\lambda_{\max}$. \\
 		\midrule
 		\textbf{AdaGrad} (Toàn)
-		& \textbullet\ Sau khi hiệu chỉnh $\eta = 1{,}0$: tỉ lệ hội tụ đạt $55{,}45\%$ (TB $983{,}1$ bước, $15{,}31\text{ ms}$), thắng nhanh nhất trên Hessian chéo $\kappa = 1000$ ($22{,}8$ bước, $0{,}23\text{ ms}$) và đạt $23{,}5$ bước trên logistic thưa $95\%$.\\
-		& \textbullet\ Bộ nhớ đỉnh thấp thứ hai ($9{,}34\text{ KB}$), ổn định biểu diễn số tốt nhất (sai lệch \code{float32} cực đại chỉ $9{,}73 \times 10^{-5}$).
+		& \textbullet\ Sau khi hiệu chỉnh $\eta = 1{,}0$: tỉ lệ hội tụ đạt $55{,}45\%$ (TB $983{,}1$ bước, $15{,}31\text{ ms}$), thắng nhanh nhất trên Hessian chéo $\kappa = 1000$ ($22{,}8$ bước, $0{,}23\text{ ms}$) và đạt $23{,}5$ bước trên logistic thưa $95\%$.\par
+		  \textbullet\ Bộ nhớ đỉnh thấp thứ hai ($9{,}34\text{ KB}$), ổn định biểu diễn số tốt nhất (sai lệch \code{float32} cực đại chỉ $9{,}73 \times 10^{-5}$).
 		& \textbullet\ Bộ tích lũy $G_t$ tăng đơn điệu khiến bước học tắt sớm ở các bài toán khó: thất bại ($0/10$) trên Hessian xoay $30^\circ\text{--}45^\circ$ (sai số $1{,}87 \times 10^{-2}$), gradient rất nhỏ $\delta = 10^{-8}$ (sai số $0{,}579$) và ca nghịch SGD (sai số $0{,}191$). \\
 		\midrule
 		\textbf{RMSProp} (Tài)
-		& \textbullet\ Khắc phục tắt bước học của AdaGrad trên gradient nhỏ: đạt $10/10$ hội tụ ở cả $\delta = 10^{-6}$ ($346{,}7$ bước) và $\delta = 10^{-8}$ ($899{,}0$ bước).\\
-		& \textbullet\ Bộ nhớ đỉnh TB thấp hơn Adam ($9{,}63\text{ KB}$ so với $12{,}06\text{ KB}$).
-		& \textbullet\ Tỉ lệ hội tụ chung thấp nhất ($35{,}45\%$, TB $1462{,}5$ bước, $28{,}21\text{ ms}$); không hội tụ trên logistic thưa ($0/10$), Hessian xoay ($0/10$) và ca nghịch SGD ($0/10$, sai số $0{,}690$).\\
-		& \textbullet\ Sai lệch \code{float32}--\code{float64} trung vị cao nhất ($1{,}50 \times 10^{-2}$) và nhạy khi $\varepsilon = 10^{-10}$ (SD số bước vọt lên $524{,}8$). \\
+		& \textbullet\ Khắc phục tắt bước học của AdaGrad trên gradient nhỏ: đạt $10/10$ hội tụ ở cả $\delta = 10^{-6}$ ($346{,}7$ bước) và $\delta = 10^{-8}$ ($899{,}0$ bước).\par
+		  \textbullet\ Bộ nhớ đỉnh TB thấp hơn Adam ($9{,}63\text{ KB}$ so với $12{,}06\text{ KB}$).
+		& \textbullet\ Tỉ lệ hội tụ chung thấp nhất ($35{,}45\%$, TB $1462{,}5$ bước, $28{,}21\text{ ms}$); không hội tụ trên logistic thưa ($0/10$), Hessian xoay ($0/10$) và ca nghịch SGD ($0/10$, sai số $0{,}690$).\par
+		  \textbullet\ Sai lệch \code{float32}--\code{float64} trung vị cao nhất ($1{,}50 \times 10^{-2}$) và nhạy khi $\varepsilon = 10^{-10}$ (SD số bước vọt lên $524{,}8$). \\
 		\bottomrule
 	\end{tabularx}
 \end{table}

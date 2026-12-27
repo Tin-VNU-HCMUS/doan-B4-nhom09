@@ -29,10 +29,11 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 	\par\medskip
 	
 
-	Với bài toán bậc hai $A \succ 0$, điều kiện ổn định của GD là $0 < \eta < 2/\lambda_{\max}(A)$. Khi chọn bước học cố định tối ưu theo độ cong $\eta^\star = \frac{2}{\lambda_{\max}(A) + \lambda_{\min}(A)}$ (được nhóm em kích hoạt qua \code{full_batch_lr: curvature} trong \code{config.yaml} cho các cấu hình toàn lô), sai số chuẩn Euclid co theo hệ số:
+	Với bài toán bậc hai $A \succ 0$, điều kiện ổn định của GD là $0 < \eta < 2/\lambda_{\max}(A)$. Khi chọn bước học cố định tối ưu theo độ cong $\eta^\star = \frac{2}{\lambda_{\max}(A) + \lambda_{\min}(A)}$ (được nhóm em kích hoạt qua \code{full_batch_lr: curvature} trong \code{config.yaml} cho bài toán bậc hai toàn lô), sai số chuẩn Euclid co theo hệ số:
 	\begin{equation}\label{eq:gd_q}
 		q = \frac{\kappa(A) - 1}{\kappa(A) + 1}, \qquad \|x_t - x^\star\|_2 \le q^t \|x_0 - x^\star\|_2.
 	\end{equation}
+    Với hồi quy logistic có điều chuẩn $\ell_2$, nhóm dùng $\eta=1/L$, trong đó $L=\|X\|_2^2/(4n)+\lambda$ là cận trên của chuẩn phổ Hessian.
 	Do sử dụng bước học vô hướng chung, GD \textbf{bất biến hoàn toàn dưới phép xoay trực giao} $Q^\top A Q$, nhưng số vòng lặp tăng tuyến tính theo $\kappa(A)$ khi số điều kiện lớn. Trên ca nghịch tổng hữu hạn~\eqref{eq:sgd_ce} ($\kappa = 1$, $\eta = 1{,}0$), mỗi bước SGD thỏa $\|x_t - x^\star\|_2 = |1 - c_{i_t}|\|x_{t-1} - x^\star\|_2 = 0{,}1\|x_{t-1} - x^\star\|_2$.
 	
 	\item \textbf{AdaGrad --- \code{src/optimizers/adagrad.py}:}
@@ -113,7 +114,7 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 	\end{algorithm}
 	\end{minipage}
 	\par\medskip
-	Trong đồ án này, nhóm em chọn $\eta = 0{,}3$ từ lưới hiệu chỉnh $\{10^{-4}, 10^{-3}, 10^{-2}, 0{,}1, 0{,}3\}$ trên ba hạt giống tách rời (đạt $21/21$ cấu hình hội tụ với trung bình $122{,}5$ bước theo \code{results/tables/adam_calibration.csv}). Về mặt cơ chế số học, mẫu số $\sqrt{\hat{v}_{t,i}} + \varepsilon$ biến Adam thành một \textbf{bộ tiền điều kiện đường chéo xấp xỉ}: nếu gradient tại trục $i$ có độ lớn ổn định $|g_{t,i}|$, thì $\sqrt{\hat{v}_{t,i}} \approx |g_{t,i}|$, nên độ lớn bước cập nhật $|\Delta x_{t,i}| \approx \eta$ gần như bất biến với tỉ lệ độ cong $\lambda_i$ dọc trục. Chính cơ chế này tạo nên hai mặt đối lập của Adam:
+	Trong đồ án này, nhóm em chọn $\eta = 0{,}3$ từ lưới hiệu chỉnh $\{10^{-4}, 10^{-3}, 10^{-2}, 0{,}1, 0{,}3\}$ trên ba hạt giống riêng. Cả 21 lượt chạy đều hội tụ, trung bình $122{,}5$ bước (xem \code{adam_calibration.csv}). Về mặt cơ chế số học, mẫu số $\sqrt{\hat{v}_{t,i}} + \varepsilon$ biến Adam thành một \textbf{bộ tiền điều kiện đường chéo xấp xỉ}: nếu gradient tại trục $i$ có độ lớn ổn định $|g_{t,i}|$, thì $\sqrt{\hat{v}_{t,i}} \approx |g_{t,i}|$, nên độ lớn bước cập nhật $|\Delta x_{t,i}| \approx \eta$ gần như bất biến với tỉ lệ độ cong $\lambda_i$ dọc trục. Chính cơ chế này tạo nên hai mặt đối lập của Adam:
 	\begin{itemize}
 		\item \emph{Điểm mạnh:} Khử hiệu quả chênh lệch $\kappa(A)$ lớn khi Hessian gần đường chéo và khuếch đại bước đi trên các trục có độ cong nhỏ.
 		\item \emph{Điểm yếu:} (i) Không bất biến dưới phép xoay trực giao khi $r_{\mathrm{off}} > 0$ do chỉ chuẩn hóa theo từng trục tọa độ tiêu chuẩn; (ii) khi $\sqrt{\hat{v}_{t,i}} \ll \varepsilon$ ($R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon \ll 1$), bước cập nhật suy biến về $\Delta x_{t,i} \approx -(\eta/\varepsilon)\hat{m}_{t,i}$; và (iii) trên bài toán đẳng hướng với khởi tạo lệch thang lớn, việc chuẩn hóa độ lớn bước về cỡ $\eta$ làm Adam di chuyển chậm hơn rất nhiều so với bước tỉ lệ trực tiếp theo gradient của SGD.
@@ -147,11 +148,11 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 
 \subsection{Kiểm chứng công thức bằng phép tính tay và bộ kiểm thử tự động}
 
-Để bảo đảm cài đặt không có sai sót đại số hay sai lệch chỉ số, nhóm em xây dựng bộ kiểm thử tự động gồm \textbf{22 bài kiểm thử} (\code{tests/test_adam.py}, \code{tests/test_rmsprop_analysis.py}, \code{tests/test_project_core.py}), toàn bộ đều chạy thông qua \code{pytest -q} với kết quả \textbf{22 passed, 4 subtests passed} trong $51{,}14\text{ s}$.
+Nhóm kiểm tra công thức cập nhật, chỉ số vòng lặp và các tính chất số học bằng ba tệp trong thư mục \code{tests/}. Lệnh \code{pytest -q} cho kết quả \textbf{22 bài kiểm thử và 4 kiểm thử con đều đạt}.
 
 Cụ thể, với thuật toán Adam (\code{test_hand_calculated_two_steps_float64_and_float32}), nhóm em kiểm chứng bằng phép tính tay hai bước cập nhật trên hàm bậc hai 2D $f(x_1, x_2) = \frac{1}{2}(x_1^2 + 4x_2^2)$ tại $x_0 = (2{,}0;\, -1{,}0)$ với $\eta = 0{,}1$, $\beta_1 = 0{,}5$, $\beta_2 = 0{,}75$, $\varepsilon = 0{,}5$:
 \begin{itemize}
 	\item \emph{Bước $t = 1$:} $g_1 = (2{,}0;\, -4{,}0)$, $m_1 = (1{,}0;\, -2{,}0)$, $v_1 = (1{,}0;\, 4{,}0)$. Sau hiệu chỉnh độ chệch: $\hat{m}_1 = (2{,}0;\, -4{,}0)$, $\hat{v}_1 = (4{,}0;\, 16{,}0)$, mẫu số $\sqrt{\hat{v}_1} + 0{,}5 = (2{,}5;\, 4{,}5)$, suy ra $x_1 = (1{,}92;\, -41/45)$.
 	\item \emph{Bước $t = 2$:} Từ $g_2 = (1{,}92;\, -164/45)$, tính tiếp $m_2, v_2, \hat{m}_2 = m_2/0{,}75, \hat{v}_2 = v_2/0{,}4375$ và $x_2$. Kết quả từ \code{src/optimizers/adam.py} khớp với giá trị tính tay tới sai số tương đối $< 10^{-12}$ ở \code{float64} và $< 10^{-6}$ ở \code{float32}.
 \end{itemize}
-Tương tự, nhóm em kiểm chứng hai bước tính tay cho RMSProp, kiểm chứng hệ số co chính xác $0{,}1$ mỗi bước của SGD trên ca nghịch (hội tụ đúng sau 3 bước khi $0{,}1^3 = 10^{-3}$), tính đơn điệu không tăng của bước học hiệu dụng AdaGrad, tính xác định của ba bộ sinh dữ liệu, và bổ sung kiểm thử \emph{bắt lỗi cố ý} trên hàm hồi quy độ dốc log--log \code{fit_loglog_slope} (tiêu chí T1 mức Xuất sắc).
+Tương tự, nhóm em kiểm chứng hai bước tính tay cho RMSProp, kiểm tra bước học $1/L$ trên logistic, hệ số co $0{,}1$ và thời điểm SGD lần đầu đạt ngưỡng $10^{-3}$ trên ca nghịch (bước 3 hoặc 4 do làm tròn), tính đơn điệu không tăng của bước học hiệu dụng AdaGrad, tính xác định của ba bộ sinh dữ liệu, và bổ sung kiểm thử \emph{bắt lỗi cố ý} trên hàm hồi quy độ dốc log--log \code{fit_loglog_slope} (tiêu chí T1 mức Xuất sắc).

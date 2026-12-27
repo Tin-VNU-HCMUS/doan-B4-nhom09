@@ -27,6 +27,7 @@ from src.optimizers.adagrad import toi_uu as adagrad_optimize
 from src.analysis.complexity import fit_loglog_slope
 from src.analysis.compare import tao_bang_quyet_dinh, tao_bang_uu_nhuoc_diem
 from src.experiments.benchmark import benchmark_optimizer_run
+from src.experiments.numerical_analysis import case_config
 from src.analysis.memory import (
     estimate_problem_data_bytes,
     measure_optimizer_memory,
@@ -50,7 +51,7 @@ class TestDataGeneratorsAndReferences(unittest.TestCase):
         p_diag = tao_bai_toan_bac_hai(dim=16, kappa=100.0, angle_deg=0.0, seed=42)
         self.assertAlmostEqual(p_diag["r_off"], 0.0, places=12)
 
-    def test_logistic_determinism_and_reference_bound(self):
+    def test_logistic_determinism_and_bounds(self):
         l1 = tao_bai_toan_logistic(n_samples=200, dim=16, sparsity=0.80, l2_reg=0.01, seed=42)
         l2 = tao_bai_toan_logistic(n_samples=200, dim=16, sparsity=0.80, l2_reg=0.01, seed=42)
         np.testing.assert_array_equal(l1["X"], l2["X"])
@@ -60,6 +61,14 @@ class TestDataGeneratorsAndReferences(unittest.TestCase):
         self.assertTrue(l1["ref_success"])
         self.assertAlmostEqual(l1["actual_sparsity"], 0.80, delta=0.05)
         self.assertLess(l1["ref_err_bound"], 1e-6)
+
+        # Hessian logistic tai x = 0 dat can tren L = lambda_max(X^T X)/(4n) + lambda.
+        cfg = {"optimizers": {"sgd": {"full_batch_lr": "curvature", "lr": 1.0}}}
+        settings = case_config({"problem": l1}, cfg)
+        X = l1["X"]
+        L = np.linalg.eigvalsh(X.T @ X)[-1] / (4 * X.shape[0]) + l1["l2_reg"]
+        self.assertAlmostEqual(settings["optimizers"]["sgd"]["lr"], 1.0 / L)
+        self.assertEqual(cfg["optimizers"]["sgd"]["lr"], 1.0)
 
     def test_tiny_gradient_determinism_and_groups(self):
         t1 = tao_bai_toan_gradient_nho(dim=16, delta=1e-6, n_small=8, seed=42)
@@ -73,9 +82,6 @@ class TestDataGeneratorsAndReferences(unittest.TestCase):
 class TestSGDAndAdaGradProperties(unittest.TestCase):
     def test_sgd_counterexample_exact_contraction_factor(self):
         """Kiem chung he so co ly thuyet 0.1 moi buoc cua SGD (eta = 1) tren ca nghich."""
-        prob = tao_bai_toan_nghich_sgd(dim=16, c_values=(0.9, 1.1), seed=42)
-        x0 = tao_diem_khoi_tao_lech_thang(prob["x_ref"], 1e-2, 1e2, seed=1042)
-        batches = tao_chuoi_chi_so_lo(prob["n_components"], max_iter=10, seed=1042)
         cfg = {
             "optimizers": {"sgd": {"lr": 1.0}},
             "max_iter": 10,
@@ -83,13 +89,20 @@ class TestSGDAndAdaGradProperties(unittest.TestCase):
             "diverge_factor": 1e6,
             "record_history": True,
         }
-        res = sgd_optimize(prob, x0, cfg, seed=1042, batch_indices=batches)
-        self.assertEqual(res["status"], "converged")
-        # 0.1^3 = 1e-3 => hoi tu dung sau 3 buoc
-        self.assertEqual(res["n_iter"], 3)
-        errs = res["history"]["rel_err"]
-        for k in range(1, len(errs)):
-            self.assertAlmostEqual(errs[k] / errs[k - 1], 0.1, places=10)
+        # O buoc 3, sai so ly thuyet bang nguong. Lam tron co the day no sang hai phia.
+        for dim, seed in ((16, 1042), (64, 1042), (64, 1046)):
+            prob = tao_bai_toan_nghich_sgd(dim=dim, c_values=(0.9, 1.1), seed=42)
+            x0 = tao_diem_khoi_tao_lech_thang(prob["x_ref"], 1e-2, 1e2, seed=seed)
+            batches = tao_chuoi_chi_so_lo(prob["n_components"], cfg["max_iter"], seed=seed)
+            res = sgd_optimize(prob, x0, cfg, seed=seed, batch_indices=batches)
+            errs = res["history"]["rel_err"]
+            self.assertEqual(res["status"], "converged")
+            self.assertIn(res["n_iter"], (3, 4))
+            self.assertEqual(len(errs), res["n_iter"] + 1)
+            self.assertTrue(all(e > cfg["tol_rel"] for e in errs[:-1]))
+            self.assertLessEqual(errs[-1], cfg["tol_rel"])
+            for k in range(1, len(errs)):
+                self.assertAlmostEqual(errs[k] / errs[k - 1], 0.1, places=10)
 
     def test_gd_optimal_step_matches_theory_on_2d_quadratic(self):
         prob = tao_bai_toan_bac_hai(dim=2, kappa=10.0, angle_deg=0.0, seed=42)
