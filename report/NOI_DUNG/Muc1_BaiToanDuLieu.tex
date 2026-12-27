@@ -1,0 +1,213 @@
+\subsection{Đặt vấn đề, mục tiêu nghiên cứu và nguyên tắc kiểm soát}
+
+Trong học máy và khoa học dữ liệu hiện đại, thuật toán \term{Adam} (Adaptive Moment Estimation) thường được xem là lựa chọn mặc định nhờ khả năng tự điều chỉnh bước học theo từng tọa độ với chi phí tính toán tuyến tính $\mathcal{O}(d)$. Tuy nhiên, từ góc nhìn của \term{Phương pháp số}, không tồn tại một thuật toán tối ưu nào chiếm ưu thế tuyệt đối trên mọi lớp bài toán: cơ chế tiền điều kiện đường chéo theo từng trục tọa độ có thể tăng tốc mạnh khi ma trận Hessian bất đẳng hướng dọc trục, nhưng lại đánh mất lợi thế khi hệ trục bị xoay, khi gradient rất nhỏ kéo dài khiến hằng số ổn định $\varepsilon$ chi phối mẫu số, hoặc khi bài toán vốn đẳng hướng và một lược đồ đơn giản hơn như \term{SGD} đã có hệ số co rất nhỏ.
+
+Xuất phát từ vấn đề đó, trong đồ án cuối kỳ của nhóm em (đề tài \textbf{B4: Adam mạnh ở đâu và yếu ở đâu?}), nhóm em xây dựng một quy trình thực nghiệm có kiểm soát nhằm trả lời bốn câu hỏi nghiên cứu cốt lõi:
+\begin{enumerate}[leftmargin = 1.2cm, rightmargin = 1.2 cm]
+	\item Thuật toán Adam khác \term{GD/SGD}, \term{AdaGrad} và \term{RMSProp} ở những điểm cơ chế nào?
+	\item Adam đạt được lợi thế định lượng ra sao trên các bài toán có số điều kiện lớn và dữ liệu thưa?
+	\item Trong những điều kiện số học cụ thể nào thì Adam suy giảm hiệu năng hoặc thua hẳn \term{SGD/GD} về số vòng lặp và thời gian thực tế?
+	\item Hằng số $\varepsilon$ ở mẫu số và hiện tượng gradient rất nhỏ kéo dài ảnh hưởng như thế nào đến độ chính xác, sai lệch biểu diễn số (\code{float32} so với \code{float64}) và tính ổn định thống kê?
+\end{enumerate}
+
+\begin{ctxbox}{Nguyên tắc nền: biến cố định và biến độc lập}
+	Trong toàn bộ báo cáo của nhóm em, \textbf{bài toán, dữ liệu, điểm khởi tạo, chuỗi chỉ số batch ngẫu nhiên, số sách vòng lặp ($K = 2000$) và điều kiện dừng đều được giữ cố định}. Biến độc lập duy nhất được khảo sát là \textbf{lựa chọn thuật toán tối ưu và tham số số học} ($\varepsilon$, kiểu dấu phẩy động \code{float64}/\code{float32}). Mọi kết luận đều dựa trên ba đại lượng đo được: \emph{sai số so với nghiệm đối chứng}, \emph{chi phí tính toán} (số vòng lặp, thời gian thực tế, bộ nhớ đỉnh) và \emph{tính ổn định} trên $S = 10$ hạt giống độc lập (\code{1042..1051}).
+\end{ctxbox}
+
+\subsection{Ba họ bài toán thực nghiệm và thí nghiệm nghịch}
+
+Để cô lập từng đặc tính số học đo được, nhóm em sử dụng dữ liệu tổng hợp sinh xác định qua \\ \code{numpy.random.default_rng(seed)} với hạt giống cơ sở \code{seed = 42} đọc từ \code{config.yaml} (chi tiết nguồn gốc và giấy phép trình bày trong \code{data/README.md}). Toàn bộ hệ thống gồm ba họ bài toán chính và một bài toán tổng hữu hạn dành riêng cho thí nghiệm nghịch thứ hai, tổng cộng \textbf{11 cấu hình bài toán}:
+
+
+\textbf{1. Bài toán A --- Hàm bậc hai có phổ Hessian đặt trước (\code{src/problems/quadratic.py}):}
+Nhóm em xét bài toán tối ưu lồi mạnh không ràng buộc trên không gian $\mathbb{R}^d$ ($d = 64$), trong đó $x \in \mathbb{R}^d$ là vector tham số cần tìm để cực tiểu hóa hàm mục tiêu:
+\begin{equation}\label{eq:quad}
+	f(x) = \frac{1}{2} x^\top A x - b^\top x, \qquad A = Q^\top D Q = A^\top \succ 0, \qquad A x^\star = b,
+\end{equation}
+với $A \in \mathbb{R}^{d \times d}$ là ma trận Hessian đối xứng xác định dương, $b \in \mathbb{R}^d$ là vector hệ số tuyến tính và $x^\star \in \mathbb{R}^d$ là nghiệm tối ưu toàn cục duy nhất (thỏa mãn $\nabla f(x^\star) = Ax^\star - b = 0$). Ma trận đường chéo $D = \mathrm{diag}(\lambda_1, \dots, \lambda_d)$ chứa các trị riêng dương trải đều theo thang logarit với số điều kiện $\kappa(A) = \lambda_{\max}/\lambda_{\min} \in \{1, 10^2, 10^3\}$, còn $Q \in \mathbb{R}^{d \times d}$ là ma trận trực giao ($Q^\top Q = I$). Nhóm em khảo sát hai cấu trúc hệ trục tọa độ:
+\begin{itemize}[leftmargin = 1.2cm, rightmargin = 1.2cm]
+	\item \emph{Hessian đường chéo} ($Q = I$, góc xoay $\theta = 0^\circ$): các phương chính của hàm $f$ trùng hoàn toàn với các trục tọa độ tiêu chuẩn, nên bài toán tách biến hoàn toàn theo từng tọa độ $x_j$ ($j = 1, \dots, d$).
+	\item \emph{Hessian xoay trực giao --- Thí nghiệm nghịch 1} ($Q = Q_\theta$, $\theta \in \{15^\circ, 30^\circ, 45^\circ\}$ tại $\kappa(A) = 1000$): ma trận $Q_\theta$ được xây dựng từ các phép xoay Givens theo từng cặp tọa độ đối xứng $(k, d-1-k)$ nhằm ghép trị riêng nhỏ với trị riêng lớn, đồng thời xoay cả điểm khởi tạo $x_0$ và nghiệm $x^\star$ theo $Q_\theta^\top$ để bảo toàn tuyệt đối phổ trị riêng và hình học ban đầu của bài toán. Mức độ lệch của $A$ khỏi cấu trúc đường chéo được định lượng bằng tỉ số chuẩn Frobenius:
+	\begin{equation}\label{eq:roff}
+		r_{\mathrm{off}} = \frac{\|A - \mathrm{diag}(A)\|_F}{\|A\|_F},
+	\end{equation}
+	trong đó $\mathrm{diag}(A)$ ký hiệu ma trận đường chéo giữ lại các phần tử nằm trên đường chéo chính của $A$.
+\end{itemize}
+
+\textbf{2. Bài toán B --- Hồi quy logistic chính quy hóa $\ell_2$ trên dữ liệu thưa (\code{src/problems/logistic.py}):}
+Nhóm em xét bài toán phân loại nhị phân với $n = 1000$ mẫu dữ liệu, $d = 64$ đặc trưng, nhãn $y_i \in \{-1, 1\}$ ($i = 1, \dots, n$), hệ số chính quy hóa $\ell_2$ là $\lambda = 0{,}01$, và hàm mất mát theo vector trọng số mô hình $w \in \mathbb{R}^d$ được cho bởi:
+\begin{equation}\label{eq:logit}
+	f(w) = \frac{1}{n} \sum_{i=1}^{n} \log\!\left(1 + \exp(-y_i x_i^\top w)\right) + \frac{\lambda}{2} \|w\|_2^2,
+\end{equation}
+trong đó $x_i \in \mathbb{R}^d$ là vector đặc trưng của mẫu thứ $i$ (tương ứng hàng thứ $i$ của ma trận đặc trưng $X \in \mathbb{R}^{n \times d}$), còn số hạng $\log(1 + \exp(-y_i x_i^\top w))$ là hàm mất mát logistic đo sai lệch phân loại trên mẫu thứ $i$. Ma trận $X$ được áp mặt nạ thưa với hai mức mục tiêu $80\%$ và $95\%$, đồng thời nhóm em đo trực tiếp tỉ lệ phần tử bằng $0$ thực tế của $X$. Thành phần chính quy hóa $\dfrac{\lambda}{2}\|w\|_2^2$ áp dụng trên toàn bộ vector trọng số $w$ đảm bảo hàm mục tiêu $f(w)$ là hàm $\lambda$-lồi mạnh trên $\mathbb{R}^d$, từ đó tồn tại nghiệm tối ưu toàn cục duy nhất $w^\star$.
+
+\textbf{3. Bài toán C --- Gradient rất nhỏ kéo dài (\code{src/problems/tiny_gradient.py}):}
+Nhằm khảo sát hành vi của các thuật toán thích nghi trong miền $\sqrt{\hat{v}_{t,i}} \ll \varepsilon$ (khi ước lượng căn bậc hai của mô-men bậc hai nhỏ hơn nhiều so với hằng số ổn định số $\varepsilon$), nhóm em dựng hàm bậc hai tách biến trên $\mathbb{R}^{64}$ theo vector biến tối ưu $x = (x_1, \dots, x_{64})^\top$:
+\begin{equation}\label{eq:tiny}
+	f(x) = \frac{1}{2} \sum_{i=1}^{d} a_i (x_i - x_i^\star)^2, \qquad a_i = \begin{cases} 1, & i \in I_{\mathrm{normal}}\ (32\text{ tọa độ đầu}), \\ \delta, & i \in I_{\mathrm{small}}\ (32\text{ tọa độ cuối}), \end{cases}
+\end{equation}
+trong đó $x^\star = (x_1^\star, \dots, x_{64}^\star)^\top \in \mathbb{R}^{64}$ là nghiệm tối ưu giải tích đã biết trước, $a_i > 0$ là độ cong riêng theo tọa độ thứ $i$, còn $\delta \in \{10^{-6}, 10^{-8}\}$ là tham số điều khiển độ phẳng trên nhóm tọa độ $I_{\mathrm{small}}$. Với cấu trúc này, thành phần gradient tại bước lặp $t$ có dạng $g_{t,i} = [\nabla f(x_t)]_i = a_i(x_{t,i} - x_i^\star)$, nên trên các tọa độ thuộc $I_{\mathrm{small}}$, độ lớn $|g_{t,i}|$ có thể giảm xuống dưới ngưỡng theo dõi $10^{-6}$ ngay từ những vòng lặp đầu tiên ngay cả khi khoảng cách tới nghiệm $|x_{t,i} - x_i^\star|$ vẫn còn rất lớn.
+
+\textbf{4. Bài toán tổng hữu hạn đẳng hướng --- Thí nghiệm nghịch 2 (\code{tao_bai_toan_nghich_sgd}):}
+Để kiểm chứng tình huống thực nghiệm mà Adam thua trực tiếp SGD về cả số vòng lặp lẫn thời gian thực tế, nhóm em xây dựng bài toán tổng hữu hạn gồm $m = 2$ hàm thành phần trên không gian $\mathbb{R}^{64}$ với biến tối ưu $x \in \mathbb{R}^{64}$ và nghiệm giải tích $x^\star \in \mathbb{R}^{64}$:
+\begin{equation}\label{eq:sgd_ce}
+	f_i(x) = \frac{c_i}{2} \|x - x^\star\|_2^2, \qquad c_1 = 0{,}9,\; c_2 = 1{,}1, \qquad f(x) = \frac{1}{2}\bigl(f_1(x) + f_2(x)\bigr) = \frac{1}{2}\|x - x^\star\|_2^2.
+\end{equation}
+Hàm mục tiêu tổng $f(x)$ hoàn toàn đẳng hướng với số điều kiện $\kappa = 1$, nhưng mỗi bước cập nhật ngẫu nhiên chỉ rút một thành phần $f_{i_t}$ với hệ số độ cong $c_{i_t} \in \{0{,}9;\, 1{,}1\}$ có xác suất bằng nhau (kỳ vọng $\mathbb{E}[c_{i_t}] = 1$). Điểm khởi tạo $x_0$ được sinh lệch thang đo sao cho khoảng cách ban đầu $|x_{0,j} - x_j^\star|$ trải đều theo cấp số nhân trong đoạn $[10^{-2}, 10^2]$ với dấu ngẫu nhiên, và toàn bộ chuỗi chỉ số lô ngẫu nhiên $i_t \in \{1, 2\}$ được sinh cố định trước, để dùng chung cho cả bốn thuật toán.
+
+
+\subsection{Sự thật đối chứng và tiêu chuẩn dừng dùng chung}
+
+Mọi đánh giá độ chính xác trong báo cáo của nhóm em đều dựa trên sự thật đối chứng đáng tin cậy ở kiểu \code{float64} (\code{src/problems/reference.py}):
+\begin{itemize}
+	\item Với \textbf{Bài toán A}, nghiệm đối chứng $x_{\mathrm{ref}}$ được giải trực tiếp từ hệ $Ax = b$ bằng \code{numpy.linalg.solve} và kiểm chứng bằng phần dư $\|Ax_{\mathrm{ref}} - b\|_2$ cùng sai lệch $\|x_{\mathrm{ref}} - x_{\mathrm{true}}\|_2$.
+	\item Với \textbf{Bài toán B}, nhóm em tính $w_{\mathrm{ref}}$ bằng \code{scipy.optimize.minimize(..., method="L-BFGS-B")} với \code{ftol = 0.0}, \code{gtol = 1e-12} và kiểm chứng cận sai số từ tính $\lambda$-lồi mạnh:
+	\begin{equation}\label{eq:ref_bound}
+		\|w_{\mathrm{ref}} - w^\star\|_2 \le \frac{\|\nabla f(w_{\mathrm{ref}})\|_2}{\lambda}.
+	\end{equation}
+	\item Với \textbf{Bài toán C} và \textbf{ca nghịch SGD}, nghiệm giải tích $x^\star$ đã biết chính xác nên phần dư đối chứng bằng đúng $0$.
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\caption{Kết quả kiểm chứng nghiệm đối chứng và đặc tính số học đo được cho 11 cấu hình bài toán (trích từ \code{results/tables/reference_check.csv}).}
+	\label{tab:ref_check}
+	\renewcommand{\arraystretch}{1.15}
+	\setlength{\tabcolsep}{4pt}
+	\scriptsize
+	\begin{tabular}{@{}lcccccc@{}}
+		\toprule
+		\textbf{Cấu hình bài toán} & \textbf{$\kappa$ thực tế} & \textbf{$r_{\mathrm{off}}$} & \textbf{Độ thưa thực tế} & \textbf{Phần dư / $\|\nabla f(w_{\mathrm{ref}})\|_2$} & \textbf{Cận sai số đối chứng} & \textbf{Trạng thái} \\
+		\midrule
+		\code{quadratic_d64_k1_ang0}      & $1{,}00$          & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $0{,}00 \times 10^{0}$   & Đạt \\
+		\code{quadratic_d64_k100_ang0}    & $100{,}00$        & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $2{,}90 \times 10^{-16}$ & Đạt \\
+		\code{quadratic_d64_k1000_ang0}   & $1000{,}00$       & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $3{,}43 \times 10^{-16}$ & Đạt \\
+		\code{quadratic_d64_k1000_ang15}  & $1000{,}00$       & $0{,}3513$ & ---        & $1{,}03 \times 10^{-13}$ & $3{,}46 \times 10^{-14}$ & Đạt \\
+		\code{quadratic_d64_k1000_ang30}  & $1000{,}00$       & $0{,}6085$ & ---        & $1{,}48 \times 10^{-13}$ & $1{,}38 \times 10^{-13}$ & Đạt \\
+		\code{quadratic_d64_k1000_ang45}  & $1000{,}00$       & $0{,}7026$ & ---        & $1{,}18 \times 10^{-13}$ & $4{,}93 \times 10^{-14}$ & Đạt \\
+		\code{logistic_n1000_d64_sp80}    & ---               & ---        & $80{,}09\%$ & $2{,}17 \times 10^{-11}$ & $2{,}17 \times 10^{-9}$  & Đạt \\
+		\code{logistic_n1000_d64_sp95}    & ---               & ---        & $94{,}94\%$ & $1{,}23 \times 10^{-9}$  & $1{,}23 \times 10^{-7}$  & Đạt \\
+		\code{tiny_grad_d64_delta1e-06}   & $10^{6}$          & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $0{,}00 \times 10^{0}$   & Đạt \\
+		\code{tiny_grad_d64_delta1e-08}   & $10^{8}$          & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $0{,}00 \times 10^{0}$   & Đạt \\
+		\code{sgd_counterexample_d64}     & $1{,}00$          & $0{,}0000$ & ---        & $0{,}00 \times 10^{0}$   & $0{,}00 \times 10^{0}$   & Đạt \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:ref_check} cho thấy cả $11/11$ cấu hình đều đạt độ chính xác đối chứng rất cao (cận sai số lớn nhất chỉ $1{,}23 \times 10^{-7}$ trên \code{logistic_n1000_d64_sp95}, nhỏ hơn gần bốn bậc so với ngưỡng dừng $\tau = 10^{-3}$). Nhóm em áp dụng \textbf{một tiêu chuẩn dừng duy nhất} cho mọi thuật toán theo sai số tương đối:
+\begin{equation}\label{eq:stop}
+	e_t = \frac{\|x_t - x_{\mathrm{ref}}\|_2}{\|x_0 - x_{\mathrm{ref}}\|_2} \le \tau = 10^{-3}, \qquad \text{hoặc } t = K = 2000,
+\end{equation}
+và phân loại minh bạch từng lần chạy thành bốn trạng thái (\code{converged}, \code{max_iter}, \code{diverged} khi $e_t > 10^6$, và \code{numerical_error} khi xuất hiện \code{NaN}/\code{Inf}), nhóm em không loại bỏ đi các lần chạy thất bại. Lý do nhóm em chọn chuẩn sai số nghiệm thay vì chuẩn gradient là để tránh hiện tượng dừng giả trên Bài toán C, nơi $\|\nabla f(x_t)\|_2$ có thể rất nhỏ trong khi các tọa độ có $\delta = 10^{-8}$ vẫn còn cách rất xa $x^\star$.
+
+\subsection{Kiến trúc luồng xử lý dữ liệu và thực thi của kho mã nguồn}
+
+Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo kiến trúc phân tầng, tách bạch cấu hình (\code{config.yaml}), bộ sinh bài toán (\code{src/problems/}), bốn thuật toán tối ưu theo giao diện thống nhất \code{toi_uu}/\code{optimize} (\code{src/optimizers/}), tầng phân tích chuyên sâu (\code{src/experiments/}, \code{src/analysis/}) và điểm vào duy nhất \code{scripts/run_all.py}. Hình~\ref{fig:workflow} mô tả đầy đủ luồng dữ liệu và điều phối thực thi đầu--cuối (End-to-End Workflow) của hệ thống.
+
+
+
+\begin{figure}[H]
+	\centering
+	\definecolor{cA}{HTML}{1F4E99}
+	\definecolor{cB}{HTML}{0F766E}
+	\definecolor{cC}{HTML}{6D3FA9}
+	\definecolor{cD}{HTML}{B45309}
+	\definecolor{cE}{HTML}{2E7D32}
+	\definecolor{ink}{HTML}{1F2937}
+	\resizebox{\linewidth}{!}{%
+		\begin{tikzpicture}[
+			font=\sffamily, text=ink, >={Stealth[length=2.6mm,width=2.2mm]},
+			box/.style 2 args={draw=#1!55, fill=white, rounded corners=3pt, line width=0.7pt,
+				text width=#2-0.3cm, inner xsep=0.15cm, inner ysep=0pt, align=flush center,
+				minimum height=1.75cm, font=\sffamily\scriptsize, anchor=north west},
+			key/.style 2 args={box={#1}{#2}, fill=#1!13, draw=#1, line width=1pt},
+			flow/.style={->, line width=1.3pt, draw=ink!75},
+			link/.style={->, line width=1pt, draw=ink!75},
+			dashflow/.style={->, dashed, line width=0.9pt, draw=ink!50, rounded corners=6pt},
+			side/.style={font=\sffamily\scriptsize\itshape, text=ink!75, align=center,
+				rotate=90, anchor=south}
+			]
+			\newcommand{\ttl}[1]{{\small\bfseries #1}}
+			% #1 tên nút, #2 mép trên, #3 chiều cao, #4 màu, #5 số tầng, #6 tiêu đề
+			\newcommand{\layer}[6]{%
+				\coordinate (#1-nw) at (0,#2);
+				\fill[#4!5, rounded corners=6pt] (0,#2) rectangle ++(18,-#3);
+				\begin{scope}
+					\clip[rounded corners=6pt] (0,#2) rectangle ++(18,-#3);
+					\fill[#4] (0,#2) rectangle ++(18,-0.68);
+				\end{scope}
+				\draw[#4, line width=0.9pt, rounded corners=6pt] (0,#2) rectangle ++(18,-#3);
+				\node[fill=white, text=#4, rounded corners=2pt, inner sep=0pt, minimum width=1.25cm,
+				minimum height=0.44cm, font=\sffamily\bfseries\scriptsize]
+				at (0.95,#2-0.34) {TẦNG #5};
+				\node[anchor=west, text=white, font=\sffamily\bfseries\footnotesize]
+				at (1.7,#2-0.34) {#6};
+				\coordinate (#1-n) at (9,#2);
+				\coordinate (#1-s) at (9,#2-#3);
+				\coordinate (#1-w) at (0,#2-0.5*#3);
+				\coordinate (#1-e) at (18,#2-0.5*#3);
+			}
+			
+			% ---------- TẦNG 1 ----------
+			\layer{t1}{0}{3.1}{cA}{1}{CẤU HÌNH TẬP TRUNG \& SINH DỮ LIỆU XÁC ĐỊNH}
+			\node[key={cA}{4.0cm}, minimum height=1.9cm] (cfg) at (0.3,-0.93) {\ttl{\texttt{config.yaml}}\\[3pt]
+				Tham số, seed $42$,\\ $K=2000$, $\tau=10^{-3}$};
+			\node[box={cA}{4.0cm}, minimum height=1.9cm] (probA) at (4.8,-0.93) {\ttl{Bài toán A}\\[3pt]
+				\texttt{quadratic.py}:\\ $\kappa \in \{1,10^2,10^3\}$,\\ $\theta \in [0^\circ,45^\circ]$};
+			\node[box={cA}{4.0cm}, minimum height=1.9cm] (probB) at (9.25,-0.93) {\ttl{Bài toán B}\\[3pt]
+				\texttt{logistic.py}:\\ thưa $80\%, 95\%$,\\ $\lambda=0{,}01$};
+			\node[box={cA}{4.0cm}, minimum height=1.9cm] (probC) at (13.7,-0.93) {\ttl{Bài toán C}\\ \ttl{\& Ca nghịch}\\[3pt]
+				\texttt{tiny\_gradient.py} ($\delta$),\\ \texttt{sgd\_ce} ($c_i$)};
+			\draw[link] (cfg) -- (probA);
+			
+			% ---------- TẦNG 2 ----------
+			\layer{t2}{-3.8}{2.85}{cB}{2}{SỰ THẬT ĐỐI CHỨNG \& ĐIỀU PHỐI (\texttt{scripts/run\_all.py})}
+			\node[box={cB}{8.3cm}, minimum height=1.65cm] (ref) at (0.3,-4.73)
+			{\ttl{Tính \& kiểm chứng nghiệm đối chứng}\\ \ttl{(\texttt{reference.py})}\\[3pt]
+				\texttt{linalg.solve} (Bài toán A), \texttt{L-BFGS-B} (Bài toán B),\\ giải tích (Bài toán C \& Ca SGD)};
+			\node[box={cB}{8.3cm}, minimum height=1.65cm] (init) at (9.4,-4.73)
+			{\ttl{Kiểm soát đầu vào đồng nhất}\\ \ttl{(10 hạt giống \texttt{1042..1051})}\\[3pt]
+				\texttt{tao\_dau\_vao}: chung $x_0$, chuỗi lô \texttt{batch\_indices},\\ bước học \texttt{case\_config()}};
+			\draw[link] (ref) -- (init);
+			
+			% ---------- TẦNG 3 ----------
+			\layer{t3}{-7.35}{2.95}{cC}{3}{BỐN PHƯƠNG ÁN TỐI ƯU SỐ HỌC (\texttt{src/optimizers/}, giao diện \texttt{toi\_uu/optimize})}
+			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (0.3,-8.28) {\ttl{GD / SGD}\\[3pt]
+				\texttt{sgd.py} (Trâm)\\[2pt] $\eta^\star$ độ cong / $\eta=1{,}0$};
+			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (4.767,-8.28) {\ttl{AdaGrad}\\[3pt]
+				\texttt{adagrad.py} (Toàn)\\[2pt] $\eta=1{,}0,\ \varepsilon=10^{-8}$};
+			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (9.233,-8.28) {\ttl{RMSProp}\\[3pt]
+				\texttt{rmsprop.py} (Tài)\\[2pt] $\eta=0{,}01,\ \rho=0{,}9$};
+			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (13.7,-8.28) {\ttl{Adam}\\[3pt]
+				\texttt{adam.py} (Tín)\\[2pt] $\eta=0{,}3,\ \beta_1=0{,}9,$\\ $\beta_2=0{,}999$};
+			
+			% ---------- TẦNG 4 ----------
+			\layer{t4}{-11.0}{3.45}{cD}{4}{ĐO LƯỜNG, TÁCH NGUỒN SAI SỐ, ĐỘ PHỨC TẠP \& PHÂN TÍCH THỐNG KÊ}
+			\node[box={cD}{4.0cm}, minimum height=2.25cm] at (0.3,-11.93) {\ttl{Sai số \& Bất định}\\[3pt]
+				\texttt{errors.py},\\ \texttt{epsilon\_sweep.py},\\ \texttt{diagnostics.py},\\ \texttt{bootstrap.py}};
+			\node[box={cD}{4.0cm}, minimum height=2.25cm] at (4.767,-11.93) {\ttl{Chi phí \& Độ phức tạp}\\[3pt]
+				\texttt{benchmark.py},\\ \texttt{memory.py},\\ \texttt{complexity.py}\\ ($d \in \{64..512\}$)};
+			\node[box={cD}{4.0cm}, minimum height=2.25cm] at (9.233,-11.93) {\ttl{Thí nghiệm thuận/nghịch}\\[3pt]
+				\texttt{adam\_strength.py},\\ \texttt{adam\_weakness.py}\\ (xoay \& SGD)};
+			\node[box={cD}{4.0cm}, minimum height=2.25cm] at (13.7,-11.93) {\ttl{Tổng hợp \&}\\ \ttl{Quyết định}\\[3pt]
+				\texttt{compare.py}\\[2pt] Bảng B2 (\texttt{pros\_cons})\\ \& B3 (\texttt{decision})};
+			
+			% ---------- TẦNG 5 ----------
+			\layer{t5}{-15.15}{2.95}{cE}{5}{SẢN PHẨM ĐẦU RA TÁI LẬP HOÀN TOÀN \& KIỂM CHỨNG TỰ ĐỘNG}
+			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (0.3,-16.08) {\ttl{\texttt{results/ket\_qua.csv}}\\ \ttl{(440 dòng)}\\[3pt]
+				+ 16 bảng CSV trong\\ \texttt{results/tables/} \& \texttt{run\_log.txt}};
+			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (6.25,-16.08) {\ttl{\texttt{results/figures/*.png}}\\[3pt]
+				10 đồ thị chuẩn 150 dpi\\ (\texttt{H1}--\texttt{H8}, quỹ đạo 2D)};
+			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (12.2,-16.08) {\ttl{Kiểm thử \& Tái lập}\\[3pt]
+				\texttt{pytest -q}: 22 passed (100\%)\\ \texttt{Nhom09\_DoAn.ipynb}\\ (chỉ gọi \texttt{src/})};
+			
+			% ---------- LIÊN KẾT ----------
+			\foreach \a/\b in {t1/t2, t2/t3, t3/t4, t4/t5} \draw[flow] (\a-s) -- (\b-n);
+			\draw[dashflow] (t1-w) -- ++(-0.6,0) |- (t4-w);
+			\node[side] at (-0.68,-7.14) {Tham số tập trung};
+			\draw[dashflow] (t3-e) -- ++(0.6,0) |- (t5-e);
+			\node[side, rotate=180] at (18.68,-12.72) {Thời gian \& bộ nhớ đỉnh};
+	\end{tikzpicture}}
+	\caption{Sơ đồ kiến trúc luồng dữ liệu và điều phối thực thi đầu--cuối (End-to-End Data \& Execution Workflow) của kho mã nguồn \code{doan-B4-nhom09}. Toàn bộ quy trình chạy sạch không cần mạng trong $111{,}51\text{ s}$ trên CPU qua một lệnh duy nhất \code{python scripts/run\_all.py --config config.yaml}.}
+	\label{fig:workflow}
+\end{figure}

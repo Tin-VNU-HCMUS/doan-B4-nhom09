@@ -1,0 +1,76 @@
+\subsection{Bảng quyết định lựa chọn thuật toán từ số liệu thực nghiệm}
+
+Theo yêu cầu riêng của Hướng B (tối thiểu bốn dòng ứng với các đặc tính dữ liệu đo được và chỉ ra ít nhất một trường hợp mà lựa chọn mặc định phổ biến là sai), nhóm em tổng hợp tự động \textbf{Bảng quyết định 5 dòng} từ mã nguồn \code{src/analysis/compare.py} và tệp \code{results/tables/decision.csv} (Bảng~\ref{tab:decision}). Mọi lựa chọn thắng đều được chương trình rút trực tiếp từ số liệu đo được theo thứ tự ưu tiên: tỉ lệ hội tụ, số bước trung bình có chặn, sai số trung vị và thời gian thực tế — hoàn toàn không điền cứng trước.
+
+\begin{table}[H]
+	\centering
+	\caption{Bảng quyết định lựa chọn thuật toán tối ưu dựa trên đặc tính số học đo được (trích trực tiếp từ \code{results/tables/decision.csv}).}
+	\label{tab:decision}
+	\renewcommand{\arraystretch}{1.2}
+	\scriptsize
+	\begin{tabularx}{\textwidth}{@{}llclX@{}}
+		\toprule
+		\textbf{Đặc tính bài toán} & \textbf{Đại lượng đo} & \textbf{Giá trị đo} & \textbf{Lựa chọn} & \textbf{Bằng chứng định lượng (10 hạt giống)} \\
+		\midrule
+		Hessian chéo có số điều kiện lớn & $\kappa(A)$, $r_{\mathrm{off}}$ & $\kappa = 1000{,}0$, $r_{\mathrm{off}} = 0$ & \textbf{AdaGrad} & AdaGrad ($\eta=1{,}0$): $10/10$, $22{,}8$ bước ($0{,}23\text{ ms}$); Adam: $10/10$, $122{,}6$ bước ($1{,}50\text{ ms}$); RMSProp ($4/10$); GD ($0/10$). \\
+		Hessian có phần tử ngoài đường chéo lớn & $r_{\mathrm{off}}$, $\theta$ & $r_{\mathrm{off}} = 0{,}7026$, $\theta = 45^\circ$ & \textbf{Adam}$^*$ & Adam là phương án duy nhất hội tụ $10/10$ nhưng chậm đi $8{,}36\times$ ($1024{,}7$ bước, $18{,}62\text{ ms}$); GD/RMSProp/AdaGrad đều $0/10$. \\
+		Dữ liệu có độ thưa cao (lồi mạnh $\ell_2$) & Tỉ lệ phần tử $0$ & $94{,}94\%$ (\code{sp95}) & \textbf{GD} & GD ($\eta^\star$ độ cong): $10/10$, $10{,}7$ bước ($0{,}47\text{ ms}$), nhanh hơn AdaGrad ($23{,}5$ bước, $1{,}07\text{ ms}$) và Adam ($122{,}9$ bước, $4{,}10\text{ ms}$). \\
+		Gradient rất nhỏ kéo dài & $\delta$, $R_{t,i}$ & $\delta = 10^{-8}$ ($R_{t,i} < 1$) & \textbf{Adam} (với $\varepsilon \le \delta$) & Với $\varepsilon = 10^{-8}$: Adam $10/10$ ($121{,}9$ bước, $1{,}40\text{ ms}$) hơn RMSProp ($899{,}0$ bước, $7{,}01\text{ ms}$); AdaGrad và GD đều $0/10$. \\
+		Bài toán gần đẳng hướng (ca SGD) & $\kappa(A)$ & $\kappa = 1{,}0$, $c_i \in \{0{,}9;1{,}1\}$ & \textbf{SGD} & SGD ($\eta=1$): $10/10$, $3{,}9$ bước ($0{,}10\text{ ms}$, $e = 1{,}00 \times 10^{-4}$), nhanh hơn Adam ($951{,}9$ bước, $16{,}90\text{ ms}$) tới $244\times$. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{warnbox}[Trường hợp lựa chọn mặc định Adam là lựa chọn sai]
+	Bảng~\ref{tab:decision} chỉ ra tới \textbf{ba trường hợp thực nghiệm} mà việc dùng mặc định Adam không phải lựa chọn tối ưu nhất: (1) trên \textbf{bài toán đẳng hướng $\kappa(A) \approx 1$} với khởi tạo lệch thang (\code{sgd_ce_d64} và \code{quad_d64_k1_ang0}), SGD/GD chỉ cần $1{,}0\text{--}3{,}9$ bước trong khi Adam tốn $122{,}6\text{--}951{,}9$ bước (chậm hơn $40\times\text{--}244\times$); (2) trên \textbf{hồi quy logistic $\ell_2$ dữ liệu thưa $95\%$} khi ước lượng được độ cong $L$, GD chỉ cần $10{,}7$ bước ($0{,}47\text{ ms}$), nhanh hơn Adam ($122{,}9$ bước, $4{,}10\text{ ms}$) gần $9$ lần; và (3) ngay trên \textbf{Hessian chéo $\kappa = 1000$}, khi AdaGrad được hiệu chỉnh $\eta = 1{,}0$, AdaGrad chỉ cần $22{,}8$ bước ($0{,}23\text{ ms}$) so với $122{,}6$ bước ($1{,}50\text{ ms}$) của Adam.
+\end{warnbox}
+
+\subsection{Thí nghiệm nghịch thứ nhất: Ảnh hưởng của phép xoay Hessian}
+
+Trong thí nghiệm này (\code{src/experiments/adam_weakness.py}), nhóm em giữ cố định phổ trị riêng $D = \mathrm{diag}(\lambda_1, \dots, \lambda_{64})$ với $\kappa = 1000$ và xoay hệ tọa độ theo bốn góc $\theta \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ\}$, đồng thời xoay cả $x_0$ và $x^\star$ bằng $Q_\theta^\top$ để bảo toàn hoàn toàn hình học bài toán.
+
+\begin{table}[H]
+	\centering
+	\caption{Ảnh hưởng của góc xoay trực giao $\theta$ (giữ nguyên $\kappa = 1000$) lên hiệu năng của Adam và GD (trích từ \code{results/tables/summary.csv}).}
+	\label{tab:rotation}
+	\renewcommand{\arraystretch}{1.15}
+	\setlength{\tabcolsep}{4pt}
+	\scriptsize
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{}cccccccc@{}}
+		\toprule
+		\textbf{Góc $\theta$} & \textbf{$r_{\mathrm{off}}$} & \textbf{Adam: Bước TB $\pm$ SD} & \textbf{Adam (ms)} & \textbf{Hệ số chậm} & \textbf{GD: Sai số} & \textbf{RMSProp: Sai số} & \textbf{AdaGrad: Sai số} \\
+		\midrule
+		$0^\circ$  & $0{,}0000$ & $122{,}6 \pm 1{,}5$   & $1{,}50$  & $1{,}00\times$ & $3{,}684 \times 10^{-3}$ & $1{,}07 \times 10^{-3}$ & $9{,}16 \times 10^{-4}$ \\
+		$15^\circ$ & $0{,}3513$ & $674{,}3 \pm 118{,}6$ & $21{,}42$ & $5{,}50\times$ & $3{,}684 \times 10^{-3}$ & $4{,}09 \times 10^{-3}$ & $2{,}52 \times 10^{-3}$ \\
+		$30^\circ$ & $0{,}6085$ & $946{,}7 \pm 131{,}1$ & $33{,}97$ & $7{,}72\times$ & $3{,}684 \times 10^{-3}$ & $4{,}26 \times 10^{-3}$ & $1{,}51 \times 10^{-2}$ \\
+		$45^\circ$ & $0{,}7026$ & $1024{,}7 \pm 200{,}4$ & $18{,}62$ & $8{,}36\times$ & $3{,}684 \times 10^{-3}$ & $4{,}98 \times 10^{-3}$ & $1{,}87 \times 10^{-2}$ \\
+		\bottomrule
+	\end{tabular}%
+	}
+\end{table}
+
+Bảng~\ref{tab:rotation} và Hình~\ref{fig:H2} phơi bày trực tiếp \textbf{tính phụ thuộc hệ trục tọa độ} của các phương pháp thích nghi đường chéo:
+\begin{itemize}
+	\item Ngay khi xoay hệ trục đi chỉ $15^\circ$ ($r_{\mathrm{off}} = 0{,}3513$), số bước hội tụ của Adam nhảy vọt từ $122{,}6$ lên $674{,}3$ (chậm đi $5{,}50\times$), và đạt $1024{,}7$ bước tại $45^\circ$ (chậm đi $8{,}36\times$, kèm độ lệch chuẩn phình to từ $1{,}5$ lên $200{,}4$ bước). AdaGrad và RMSProp thậm chí mất hoàn toàn khả năng hội tụ ($0/10$) ngay từ góc $15^\circ$.
+	\item Ngược lại, \textbf{GD giữ nguyên sai số trung vị tới 4 chữ số có nghĩa ($3{,}684 \times 10^{-3}$)} ở cả bốn góc xoay, khẳng định tuyệt đối tính bất biến trực giao của bước cập nhật vô hướng.
+	\item Về mặt hình học (Hình~\ref{fig:H2}), khi elip đồng mức bị xoay nghiêng so với hai trục $(x_1, x_2)$, phép chia theo từng trục tọa độ của Adam không còn cân bằng được độ cong dọc hai bán trục chính của elip, khiến quỹ đạo bị uốn cong và dao động dọc thành hẻm núi trước khi tiến về $x^\star$.
+\end{itemize}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{IMAGE/H2_hessian_rotation_trajectory.png}
+	\caption{Hình H2: Quỹ đạo hội tụ 2D của Adam trên đường đồng mức hàm bậc hai ($\kappa = 1000$) trước và sau phép xoay trực giao $\theta \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ\}$ (đồng thời xoay $x_0$ và $x^\star$).}
+	\label{fig:H2}
+\end{figure}
+
+\subsection{Thí nghiệm nghịch thứ hai: Bài toán Adam thua SGD đơn thuần}
+
+Trên bài toán tổng hữu hạn đẳng hướng \eqref{eq:sgd_ce} ($d = 64$, $c_i \in \{0{,}9;\, 1{,}1\}$, điểm khởi tạo lệch thang trong $[10^{-2}, 10^2]$, chuỗi chỉ số lô ngẫu nhiên dùng chung cho cả bốn thuật toán), kết quả thực nghiệm trên 10 hạt giống cho thấy một sự đảo chiều hoàn toàn so với Bài toán A:
+\begin{itemize}
+	\item \textbf{SGD ($\eta = 1{,}0$):} Hội tụ $10/10$ hạt giống chỉ sau \textbf{$3{,}9 \pm 0{,}3$ bước} (trung vị $4{,}0$ bước, sai số trung vị $1{,}00 \times 10^{-4}$, thời gian thực tế \textbf{$0{,}10\text{ ms}$}), khớp hoàn toàn với phân tích lý thuyết $\|x_{t+1} - x^\star\|_2 = 0{,}1\|x_t - x^\star\|_2$ (đã được kiểm chứng sai số tuyệt đối $< 10^{-10}$ trong \code{test_sgd_counterexample_exact_contraction_factor}).
+	\item \textbf{Adam ($\eta = 0{,}3$):} Dù vẫn đạt $10/10$ hội tụ nhưng cần tới \textbf{$951{,}9 \pm 4{,}3$ bước} (thời gian \textbf{$16{,}90\text{ ms}$}) — tức \textbf{chậm hơn SGD khoảng $244$ lần về số vòng lặp và $169$ lần về thời gian thực tế}.
+	\item \textbf{RMSProp và AdaGrad:} Đều chạm trần $2000$ bước ($0/10$ hội tụ), để lại sai số tương đối cuối tới $0{,}690$ và $0{,}191$.
+\end{itemize}
+
+\textbf{Nguyên nhân số học:} Trên bài toán đẳng hướng ($\kappa = 1$), độ lớn gradient $|g_{t,i}| = c_{i_t}|x_{t,i} - x_i^\star|$ chứa thông tin chính xác về khoảng cách còn lại tới nghiệm trên từng tọa độ. SGD tận dụng trực tiếp thông tin này nên các tọa độ lệch xa cỡ $10^2$ lập tức nhảy một bước cỡ $10^2$ về gần $x^\star$. Ngược lại, cơ chế chuẩn hóa $\hat{m}_{t,i} / (\sqrt{\hat{v}_{t,i}} + \varepsilon)$ của Adam đã \textbf{xóa mất thông tin biên độ của gradient}, ép mỗi tọa độ chỉ dịch chuyển tối đa cỡ $\eta = 0{,}3$ mỗi bước; hệ quả là các tọa độ bắt đầu ở khoảng cách $10^2$ bắt buộc phải đi hàng trăm bước mới về được tới $x^\star$.

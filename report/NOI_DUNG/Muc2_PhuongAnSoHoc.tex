@@ -1,0 +1,157 @@
+\subsection{Cơ chế toán học của bốn phương án tối ưu}
+
+Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu bậc nhất được cài đặt trực tiếp bằng \code{NumPy} (phiên bản \code{2.5.4}) trong thư mục \code{src/optimizers/} nhằm kiểm soát chính xác kiểu dấu phẩy động (\code{float64}/\code{float32}), cách đặt hằng số $\varepsilon$ ngoài căn bậc hai, tiêu chuẩn dừng chung \eqref{eq:stop} và ghi nhận lịch sử chi tiết theo từng tọa độ. Phần nghiệm đối chứng sử dụng \code{numpy.linalg.solve} (\code{NumPy 2.5.4}) và \code{scipy.optimize.minimize(..., method="L-BFGS-B")} (\code{SciPy 1.18.1}); cấu hình đọc qua \code{PyYAML 6.0.5}, đồ thị vẽ bằng \code{Matplotlib 3.11.2} và kiểm thử chạy qua \code{pytest 9.2.0}.
+
+\vspace{2  cm}
+
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=8pt]
+	\item \textbf{Hạ gradient (GD) và Hạ gradient ngẫu nhiên (SGD) --- \code{src/optimizers/sgd.py}:}
+	Đây là thuật toán nền tảng đi tìm cực tiểu của hàm mục tiêu khả vi $f(x)$ dựa trên thông tin đạo hàm bậc nhất. Xuất phát từ điểm khởi tạo $x_0 \in \mathbb{R}^d$, tại mỗi bước lặp thuật toán di chuyển ngược chiều gradient với một bước học vô hướng chung $\eta > 0$ cho mọi tọa độ, lặp lại cho đến khi đạt ngưỡng dừng hoặc hết ngân sách vòng lặp $K$.
+	
+	\par\smallskip
+	\noindent\begin{minipage}{\linewidth}
+		\begin{algorithm}[H]
+			\caption{Hạ gradient (GD) và Hạ gradient ngẫu nhiên (SGD)}
+			\label{alg:sgd}
+			\begin{algorithmic}[1]
+				\Require Bước học $\eta > 0$; điểm khởi tạo $x_0 \in \mathbb{R}^d$; ngân sách vòng lặp $K$; ngưỡng dừng $\tau$.
+				\State $t \leftarrow 0$
+				\While{$t < K$ và $e_t > \tau$}
+				\State $t \leftarrow t + 1$
+				\State Tính gradient $g_t \leftarrow \nabla f(x_{t-1})$ (chế độ GD toàn lô) hoặc $g_t \leftarrow \nabla f_{i_t}(x_{t-1})$ (chế độ SGD theo chỉ số lô $i_t$ dùng chung)
+				\State Cập nhật tham số: $x_t \leftarrow x_{t-1} - \eta g_t$
+				\EndWhile
+				\State \Return $x_t$
+			\end{algorithmic}
+		\end{algorithm}
+	\end{minipage}
+	\par\medskip
+	
+
+	Với bài toán bậc hai $A \succ 0$, điều kiện ổn định của GD là $0 < \eta < 2/\lambda_{\max}(A)$. Khi chọn bước học cố định tối ưu theo độ cong $\eta^\star = \frac{2}{\lambda_{\max}(A) + \lambda_{\min}(A)}$ (được nhóm em kích hoạt qua \code{full_batch_lr: curvature} trong \code{config.yaml} cho các cấu hình toàn lô), sai số chuẩn Euclid co theo hệ số:
+	\begin{equation}\label{eq:gd_q}
+		q = \frac{\kappa(A) - 1}{\kappa(A) + 1}, \qquad \|x_t - x^\star\|_2 \le q^t \|x_0 - x^\star\|_2.
+	\end{equation}
+	Do sử dụng bước học vô hướng chung, GD \textbf{bất biến hoàn toàn dưới phép xoay trực giao} $Q^\top A Q$, nhưng số vòng lặp tăng tuyến tính theo $\kappa(A)$ khi số điều kiện lớn. Trên ca nghịch tổng hữu hạn~\eqref{eq:sgd_ce} ($\kappa = 1$, $\eta = 1{,}0$), mỗi bước SGD thỏa $\|x_t - x^\star\|_2 = |1 - c_{i_t}|\|x_{t-1} - x^\star\|_2 = 0{,}1\|x_{t-1} - x^\star\|_2$.
+	
+	\item \textbf{AdaGrad --- \code{src/optimizers/adagrad.py}:}
+	Thay vì dùng chung một bước học cố định cho mọi chiều, AdaGrad điều chỉnh bước học thích nghi theo từng tọa độ bằng cách tích lũy tổng bình phương các gradient đã quan sát từ đầu quá trình và chia gradient hiện tại cho căn bậc hai của đại lượng tích lũy này (mọi phép toán vector thực hiện theo từng tọa độ).
+	
+	\par\smallskip
+	\noindent\begin{minipage}{\linewidth}
+	\begin{algorithm}[H]
+		\caption{Thuật toán AdaGrad}
+		\label{alg:adagrad}
+		\begin{algorithmic}[1]
+			\Require Bước học toàn cục $\eta > 0$ ($\eta = 1{,}0$); hằng số ổn định số $\varepsilon = 10^{-8}$; điểm khởi tạo $x_0 \in \mathbb{R}^d$; ngân sách $K$; ngưỡng dừng $\tau$.
+			\State Khởi tạo vector tích lũy $G_0 \leftarrow 0 \in \mathbb{R}^d$; $t \leftarrow 0$
+			\While{$t < K$ và $e_t > \tau$}
+			\State $t \leftarrow t + 1$
+			\State Tính gradient: $g_t \leftarrow \nabla f(x_{t-1})$ (hoặc $\nabla f_{i_t}(x_{t-1})$)
+			\State Tích lũy bình phương gradient: $G_t \leftarrow G_{t-1} + g_t \odot g_t$
+			\State Cập nhật tham số: $x_t \leftarrow x_{t-1} - \eta \dfrac{g_t}{\sqrt{G_t + \varepsilon}}$ \Comment{chia theo từng tọa độ}
+			\EndWhile
+			\State \Return $x_t$
+		\end{algorithmic}
+	\end{algorithm}
+	\end{minipage}
+	\par\medskip
+	
+	Trong thực nghiệm của nhóm em, $\eta = 1{,}0$ được hiệu chỉnh trên tập hạt giống tách rời và $\varepsilon = 10^{-8}$ đặt trong căn bậc hai. Nhờ bộ tích lũy $G_t$, các tọa độ có gradient thưa hoặc nhỏ giữ được bước học hiệu dụng $\eta / \sqrt{G_{t,i} + \varepsilon}$ lớn hơn các tọa độ có gradient dày đặc. Tuy nhiên, vì $G_{t,i}$ tăng đơn điệu không giảm theo $t$, bước học hiệu dụng suy giảm vĩnh viễn và có thể trở nên quá nhỏ trước khi nghiệm đạt ngưỡng sai số trên bài toán xoay trục hoặc gradient rất nhỏ kéo dài.
+	
+	\item \textbf{RMSProp --- \code{src/optimizers/rmsprop.py}:}
+	Đây là thuật toán mở rộng trực tiếp từ AdaGrad nhằm khắc phục hiện tượng tắt bước học sớm. Ý tưởng cốt lõi của RMSProp là thay tổng tích lũy đơn điệu $G_t$ bằng \term{trung bình trượt hàm mũ} (exponentially weighted moving average) của bình phương gradient với hệ số suy giảm $\rho \in (0, 1)$, qua đó quên dần lịch sử gradient quá xa và chia gradient hiện tại cho căn bậc hai của trung bình trượt này.
+	
+	\par\smallskip
+	\noindent\begin{minipage}{\linewidth}
+	\begin{algorithm}[H]
+		\caption{Thuật toán RMSProp}
+		\label{alg:rmsprop}
+		\begin{algorithmic}[1]
+			\Require Bước học toàn cục $\eta = 0{,}01$; hệ số suy giảm $\rho = 0{,}9$; hằng số ổn định số $\varepsilon = 10^{-8}$; điểm khởi tạo $x_0 \in \mathbb{R}^d$; ngân sách $K$; ngưỡng dừng $\tau$.
+			\State Khởi tạo vector trung bình trượt $v_0 \leftarrow 0 \in \mathbb{R}^d$; $t \leftarrow 0$
+			\While{$t < K$ và $e_t > \tau$}
+			\State $t \leftarrow t + 1$
+			\State Tính gradient: $g_t \leftarrow \nabla f(x_{t-1})$ (hoặc $\nabla f_{i_t}(x_{t-1})$)
+			\State Cập nhật trung bình trượt bình phương gradient: $v_t \leftarrow \rho v_{t-1} + (1 - \rho)(g_t \odot g_t)$
+			\State Cập nhật tham số: $x_t \leftarrow x_{t-1} - \eta \dfrac{g_t}{\sqrt{v_t} + \varepsilon}$ \Comment{chia theo từng tọa độ}
+			\EndWhile
+			\State \Return $x_t$
+		\end{algorithmic}
+	\end{algorithm}
+	\end{minipage}
+	\par\medskip
+	
+	
+	Nhóm em sử dụng $\eta = 0{,}01$ (hiệu chỉnh trên tập hạt giống tách rời \code{10042..10044}), $\rho = 0{,}9$ và $\varepsilon = 10^{-8}$ đặt ngoài căn bậc hai. Cơ chế quên hàm mũ giúp bước học hiệu dụng phản ứng linh hoạt với độ lớn cục bộ của gradient, nhưng do không có mô-men bậc nhất và không có hiệu chỉnh độ chệch ở các bước đầu, RMSProp dễ dao động nhẹ quanh nghiệm khi bước học không đủ nhỏ.
+	
+	\item \textbf{Adam --- \code{src/optimizers/adam.py}:}
+	Có thể xem Adam là sự kết hợp giữa ý tưởng \term{đà} (Momentum --- trung bình trượt hàm mũ của gradient, tức mô-men bậc nhất $m_t$) và ý tưởng \term{bước học thích nghi} của RMSProp (trung bình trượt hàm mũ của bình phương gradient, tức mô-men bậc hai $v_t$), đi kèm bước \term{hiệu chỉnh độ chệch} (bias correction) nhằm khử sai lệch về $0$ của $m_t, v_t$ ở các vòng lặp đầu tiên.
+	
+	\par\smallskip
+	\noindent\begin{minipage}{\linewidth}
+	\begin{algorithm}[H]
+		\caption{Thuật toán Adam (Adaptive Moment Estimation)}
+		\label{alg:adam}
+		\begin{algorithmic}[1]
+			\Require Bước học $\eta = 0{,}3$; các hệ số suy giảm $\beta_1 = 0{,}9,\; \beta_2 = 0{,}999 \in [0, 1)$; hằng số ổn định số $\varepsilon = 10^{-8}$; điểm khởi tạo $x_0 \in \mathbb{R}^d$; ngân sách $K$; ngưỡng dừng $\tau$.
+			\State Khởi tạo $m_0 \leftarrow 0 \in \mathbb{R}^d$ \Comment{vector mô-men bậc nhất}
+			\State Khởi tạo $v_0 \leftarrow 0 \in \mathbb{R}^d$ \Comment{vector mô-men bậc hai}
+			\State $t \leftarrow 0$ \Comment{khởi tạo chỉ số bước lặp}
+			\While{$t < K$ và $e_t > \tau$}
+			\State $t \leftarrow t + 1$
+			\State Tính gradient: $g_t \leftarrow \nabla f(x_{t-1})$ (hoặc $\nabla f_{i_t}(x_{t-1})$)
+			\State Cập nhật mô-men bậc nhất: $m_t \leftarrow \beta_1 m_{t-1} + (1 - \beta_1) g_t$
+			\State Cập nhật mô-men bậc hai: $v_t \leftarrow \beta_2 v_{t-1} + (1 - \beta_2)(g_t \odot g_t)$
+			\State Hiệu chỉnh độ chệch bậc nhất: $\hat{m}_t \leftarrow \dfrac{m_t}{1 - \beta_1^t}$
+			\State Hiệu chỉnh độ chệch bậc hai: $\hat{v}_t \leftarrow \dfrac{v_t}{1 - \beta_2^t}$
+			\State Cập nhật tham số: $x_t \leftarrow x_{t-1} - \eta \dfrac{\hat{m}_t}{\sqrt{\hat{v}_t} + \varepsilon}$ \Comment{theo từng tọa độ}
+			\EndWhile
+			\State \Return $x_t$
+		\end{algorithmic}
+	\end{algorithm}
+	\end{minipage}
+	\par\medskip
+	Trong đồ án này, nhóm em chọn $\eta = 0{,}3$ từ lưới hiệu chỉnh $\{10^{-4}, 10^{-3}, 10^{-2}, 0{,}1, 0{,}3\}$ trên ba hạt giống tách rời (đạt $21/21$ cấu hình hội tụ với trung bình $122{,}5$ bước theo \code{results/tables/adam_calibration.csv}). Về mặt cơ chế số học, mẫu số $\sqrt{\hat{v}_{t,i}} + \varepsilon$ biến Adam thành một \textbf{bộ tiền điều kiện đường chéo xấp xỉ}: nếu gradient tại trục $i$ có độ lớn ổn định $|g_{t,i}|$, thì $\sqrt{\hat{v}_{t,i}} \approx |g_{t,i}|$, nên độ lớn bước cập nhật $|\Delta x_{t,i}| \approx \eta$ gần như bất biến với tỉ lệ độ cong $\lambda_i$ dọc trục. Chính cơ chế này tạo nên hai mặt đối lập của Adam:
+	\begin{itemize}
+		\item \emph{Điểm mạnh:} Khử hiệu quả chênh lệch $\kappa(A)$ lớn khi Hessian gần đường chéo và khuếch đại bước đi trên các trục có độ cong nhỏ.
+		\item \emph{Điểm yếu:} (i) Không bất biến dưới phép xoay trực giao khi $r_{\mathrm{off}} > 0$ do chỉ chuẩn hóa theo từng trục tọa độ tiêu chuẩn; (ii) khi $\sqrt{\hat{v}_{t,i}} \ll \varepsilon$ ($R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon \ll 1$), bước cập nhật suy biến về $\Delta x_{t,i} \approx -(\eta/\varepsilon)\hat{m}_{t,i}$; và (iii) trên bài toán đẳng hướng với khởi tạo lệch thang lớn, việc chuẩn hóa độ lớn bước về cỡ $\eta$ làm Adam di chuyển chậm hơn rất nhiều so với bước tỉ lệ trực tiếp theo gradient của SGD.
+	\end{itemize}
+\end{enumerate}
+
+
+
+
+
+
+
+
+\begin{table}[H]
+	\centering
+	\caption{So sánh cơ chế số học, bộ nhớ trạng thái và phân công cài đặt của bốn thuật toán tối ưu.}
+	\label{tab:opt_mech}
+	\renewcommand{\arraystretch}{1.2}
+	\scriptsize
+	\begin{tabularx}{\textwidth}{@{}lcccXll@{}}
+		\toprule
+		\textbf{Thuật toán} & \textbf{Mômen bậc 1} & \textbf{Chuẩn hóa bậc 2} & \textbf{Bất biến xoay} & \textbf{Cơ chế bước học hiệu dụng \& đặc trưng} & \textbf{Vector trạng thái} & \textbf{Phụ trách} \\
+		\midrule
+		\textbf{GD / SGD} & Không & Không & \textbf{Có} & Bước học vô hướng $\eta$ chung cho mọi trục; ổn định khi $\eta < 2/\lambda_{\max}$ & $1\ (x)$ & Trâm \\
+		\textbf{AdaGrad}  & Không & Tổng cộng dồn $G_t$ & Không & $\eta/\sqrt{G_{t,i}+\varepsilon}$ giảm đơn điệu; lợi thế ban đầu trên dữ liệu thưa & $2\ (x, G)$ & Toàn \\
+		\textbf{RMSProp}  & Không & EMA $v_t$ ($\rho=0{,}9$) & Không & $\eta/(\sqrt{v_{t,i}}+\varepsilon)$ thích nghi cục bộ; tránh tắt bước học sớm & $2\ (x, v)$ & Tài \\
+		\textbf{Adam}     & EMA $\hat{m}_t$ & EMA $\hat{v}_t$ (hiệu chỉnh) & Không & Tiền điều kiện đường chéo + mômen + bias correction; nhạy với $\varepsilon$ và phép xoay & $3\ (x, m, v)$ & Tín \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Kiểm chứng công thức bằng phép tính tay và bộ kiểm thử tự động}
+
+Để bảo đảm cài đặt không có sai sót đại số hay sai lệch chỉ số, nhóm em xây dựng bộ kiểm thử tự động gồm \textbf{22 bài kiểm thử} (\code{tests/test_adam.py}, \code{tests/test_rmsprop_analysis.py}, \code{tests/test_project_core.py}), toàn bộ đều chạy thông qua \code{pytest -q} với kết quả \textbf{22 passed, 4 subtests passed} trong $51{,}14\text{ s}$.
+
+Cụ thể, với thuật toán Adam (\code{test_hand_calculated_two_steps_float64_and_float32}), nhóm em kiểm chứng bằng phép tính tay hai bước cập nhật trên hàm bậc hai 2D $f(x_1, x_2) = \frac{1}{2}(x_1^2 + 4x_2^2)$ tại $x_0 = (2{,}0;\, -1{,}0)$ với $\eta = 0{,}1$, $\beta_1 = 0{,}5$, $\beta_2 = 0{,}75$, $\varepsilon = 0{,}5$:
+\begin{itemize}
+	\item \emph{Bước $t = 1$:} $g_1 = (2{,}0;\, -4{,}0)$, $m_1 = (1{,}0;\, -2{,}0)$, $v_1 = (1{,}0;\, 4{,}0)$. Sau hiệu chỉnh độ chệch: $\hat{m}_1 = (2{,}0;\, -4{,}0)$, $\hat{v}_1 = (4{,}0;\, 16{,}0)$, mẫu số $\sqrt{\hat{v}_1} + 0{,}5 = (2{,}5;\, 4{,}5)$, suy ra $x_1 = (1{,}92;\, -41/45)$.
+	\item \emph{Bước $t = 2$:} Từ $g_2 = (1{,}92;\, -164/45)$, tính tiếp $m_2, v_2, \hat{m}_2 = m_2/0{,}75, \hat{v}_2 = v_2/0{,}4375$ và $x_2$. Kết quả từ \code{src/optimizers/adam.py} khớp với giá trị tính tay tới sai số tương đối $< 10^{-12}$ ở \code{float64} và $< 10^{-6}$ ở \code{float32}.
+\end{itemize}
+Tương tự, nhóm em kiểm chứng hai bước tính tay cho RMSProp, kiểm chứng hệ số co chính xác $0{,}1$ mỗi bước của SGD trên ca nghịch (hội tụ đúng sau 3 bước khi $0{,}1^3 = 10^{-3}$), tính đơn điệu không tăng của bước học hiệu dụng AdaGrad, tính xác định của ba bộ sinh dữ liệu, và bổ sung kiểm thử \emph{bắt lỗi cố ý} trên hàm hồi quy độ dốc log--log \code{fit_loglog_slope} (tiêu chí T1 mức Xuất sắc).

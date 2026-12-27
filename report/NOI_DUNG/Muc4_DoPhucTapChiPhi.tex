@@ -1,0 +1,125 @@
+\subsection{Độ phức tạp lý thuyết về thời gian và bộ nhớ}
+
+Một so sánh công bằng giữa các thuật toán tối ưu không thể chỉ dựa vào số vòng lặp, mà phải đặt song song với \textbf{chi phí tính toán trên mỗi bước} và \textbf{thời gian thực tế (wall-clock time)}. Từ cấu trúc đại số của bốn thuật toán trong Mục~\ref{muc-2}, nhóm em tách chi phí mỗi vòng lặp trên bài toán bậc hai ma trận đặc $A \in \mathbb{R}^{d \times d}$ thành hai thành phần:
+\begin{itemize}
+	\item \textbf{Chi phí tính gradient ($T_{\mathrm{grad}}$):} Phép nhân ma trận--vector $Ax_t - b$ có độ phức tạp thời gian $O(d^2)$ và bộ nhớ dữ liệu lõi $M_{\mathrm{data}} = (d^2 + 2d) \times 8\text{ byte} = O(d^2)$ ở kiểu \code{float64}. Thành phần này giống hệt nhau giữa cả bốn thuật toán.
+	\item \textbf{Chi phí cập nhật trạng thái riêng của thuật toán ($T_{\mathrm{upd}}$, $M_{\mathrm{algo}}$):} Đều có bậc lý thuyết $O(d)$ cả về thời gian lẫn bộ nhớ, nhưng khác biệt rõ về hằng số nhân:
+	\begin{itemize}
+		\item \emph{GD/SGD:} Lưu đúng $1$ vector trạng thái ($x$), bộ nhớ lý thuyết $1 \times 8d\text{ byte}$, thực hiện $1$ phép nhân vô hướng--vector và $1$ phép trừ vector.
+		\item \emph{AdaGrad và RMSProp:} Lưu $2$ vector trạng thái ($x, G$ hoặc $x, v$), bộ nhớ lý thuyết $2 \times 8d\text{ byte}$ (gấp $2\times$ SGD), thêm phép bình phương, căn bậc hai và phép chia từng phần tử.
+		\item \emph{Adam:} Lưu $3$ vector trạng thái ($x, m, v$), bộ nhớ lý thuyết $3 \times 8d\text{ byte}$ (gấp $3\times$ SGD), thực hiện nhiều phép toán mảng nhất mỗi bước do phải cập nhật đồng thời $m_t, v_t$, tính hiệu chỉnh độ chệch $\hat{m}_t, \hat{v}_t$ và chia căn bậc hai.
+	\end{itemize}
+\end{itemize}
+
+\subsection{Số liệu đo thực nghiệm trên bốn kích cỡ bài toán}
+
+Để kiểm chứng các bậc lý thuyết trên máy thực, nhóm em thực hiện thí nghiệm quét kích cỡ trên bốn mức $d \in \{64, 128, 256, 512\}$ với $5$ hạt giống mỗi mức, cố định $100$ vòng lặp mỗi phép đo (có làm nóng chương trình \code{n_warmup = 1}, đo lặp \code{n_repeats = 5} với \code{time.perf_counter()} và đo bộ nhớ đỉnh riêng bằng \code{tracemalloc} trong \code{src/experiments/benchmark.py}, \code{src/analysis/memory.py} và \code{src/analysis/complexity.py}).
+
+\begin{table}[H]
+	\centering
+	\caption{Chi phí thời gian mỗi bước ($\mu\text{s}$) và bộ nhớ (KB) trung vị theo kích cỡ $d \in \{64, 128, 256, 512\}$ trên bài toán bậc hai ma trận đặc (trích từ \code{results/tables/complexity_summary.csv}).}
+	\label{tab:complexity_summary}
+	\renewcommand{\arraystretch}{1.15}
+	\scriptsize
+	\begin{tabular}{@{}lrrrrrrr@{}}
+		\toprule
+		\textbf{Thuật toán} & \textbf{$d$} & \textbf{$T_{\mathrm{step}}$ ($\mu\text{s}$)} & \textbf{$T_{\mathrm{grad}}$ ($\mu\text{s}$)} & \textbf{$T_{\mathrm{upd}}$ ($\mu\text{s}$)} & \textbf{Tỉ lệ $T_{\mathrm{grad}}$} & \textbf{$M_{\mathrm{algo}}$ đỉnh (KB)} & \textbf{$M_{\mathrm{total}}$ (KB)} \\
+		\midrule
+		\multirow{4}{*}{\textbf{SGD/GD}}
+		& $64$  & $8{,}97$  & $1{,}83$  & $7{,}13$  & $20{,}4\%$ & $4{,}29$  & $37{,}29$ \\
+		& $128$ & $10{,}79$ & $3{,}25$  & $7{,}72$  & $30{,}1\%$ & $6{,}79$  & $136{,}79$ \\
+		& $256$ & $16{,}33$ & $7{,}73$  & $7{,}20$  & $47{,}3\%$ & $11{,}79$ & $527{,}79$ \\
+		& $512$ & $31{,}22$ & $22{,}04$ & $9{,}33$  & $70{,}6\%$ & $21{,}79$ & $2077{,}79$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{AdaGrad}}
+		& $64$  & $9{,}91$  & $1{,}83$  & $8{,}08$  & $18{,}5\%$ & $5{,}94$  & $38{,}94$ \\
+		& $128$ & $11{,}71$ & $3{,}25$  & $8{,}46$  & $27{,}8\%$ & $9{,}94$  & $139{,}94$ \\
+		& $256$ & $16{,}88$ & $7{,}73$  & $9{,}19$  & $45{,}8\%$ & $17{,}94$ & $533{,}94$ \\
+		& $512$ & $35{,}66$ & $22{,}04$ & $13{,}81$ & $61{,}8\%$ & $33{,}94$ & $2089{,}94$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{RMSProp}}
+		& $64$  & $9{,}94$  & $1{,}83$  & $8{,}13$  & $18{,}4\%$ & $6{,}27$  & $39{,}27$ \\
+		& $128$ & $11{,}89$ & $3{,}25$  & $8{,}67$  & $27{,}3\%$ & $10{,}27$ & $140{,}27$ \\
+		& $256$ & $16{,}81$ & $7{,}73$  & $9{,}29$  & $46{,}0\%$ & $18{,}27$ & $534{,}27$ \\
+		& $512$ & $33{,}72$ & $22{,}04$ & $11{,}55$ & $65{,}4\%$ & $34{,}27$ & $2090{,}27$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{Adam}}
+		& $64$  & $12{,}70$ & $1{,}83$  & $10{,}92$ & $14{,}4\%$ & $8{,}75$  & $41{,}75$ \\
+		& $128$ & $14{,}91$ & $3{,}25$  & $11{,}79$ & $21{,}8\%$ & $14{,}75$ & $144{,}75$ \\
+		& $256$ & $19{,}80$ & $7{,}73$  & $12{,}27$ & $39{,}0\%$ & $26{,}75$ & $542{,}75$ \\
+		& $512$ & $46{,}07$ & $22{,}04$ & $23{,}65$ & $47{,}8\%$ & $50{,}75$ & $2106{,}75$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:complexity_summary} xác nhận chính xác thứ tự chi phí giữa bốn thuật toán trên mọi kích cỡ:
+\begin{itemize}
+	\item Về \textbf{thời gian mỗi bước}, tại $d = 64$, Adam tốn $12{,}70\,\mu\text{s}$ — đắt hơn SGD ($8{,}97\,\mu\text{s}$) khoảng $41{,}6\%$ và đắt hơn AdaGrad/RMSProp ($\approx 9{,}9\,\mu\text{s}$) khoảng $28\%$. Khi $d$ tăng lên $512$, chi phí tính gradient $Ax - b$ tăng hơn $12$ lần (từ $1{,}83\,\mu\text{s}$ lên $22{,}04\,\mu\text{s}$), chiếm tới $47{,}8\%\text{--}70{,}6\%$ tổng thời gian mỗi bước.
+	\item Về \textbf{bộ nhớ đỉnh riêng của thuật toán ($M_{\mathrm{algo}}$)}, tại $d = 512$, Adam sử dụng $50{,}75\text{ KB}$, gấp $2{,}33\times$ SGD ($21{,}79\text{ KB}$) và gấp $1{,}49\times$ AdaGrad/RMSProp ($33{,}94\text{--}34{,}27\text{ KB}$), phản ánh trực tiếp các mảng trung gian \code{m}, \code{v}, \code{m_hat}, \code{v_hat} trong mỗi bước lặp. Tuy nhiên, khi cộng với bộ nhớ dữ liệu lõi $M_{\mathrm{data}} = 2056{,}0\text{ KB}$ ($\mathcal{O}(d^2)$), tổng bộ nhớ $M_{\mathrm{total}}$ của cả bốn thuật toán gần như ngang nhau ($2077{,}8\text{--}2106{,}8\text{ KB}$).
+\end{itemize}
+
+\subsection{Ước lượng độ dốc log--log và giải thích chênh lệch với lý thuyết}
+
+Nhóm em hồi quy tuyến tính OLS theo mô hình $\ln y(d) = a + p \ln d + \epsilon_d$ trên bốn kích cỡ $d \in \{64, 128, 256, 512\}$ (\code{results/tables/complexity_slopes.csv}, Bảng~\ref{tab:complexity_slopes} và Hình~\ref{fig:H7}).
+
+\begin{table}[H]
+	\centering
+	\caption{Độ dốc hồi quy thực nghiệm $\hat{p}$ trên thang log--log đối chiếu với bậc độ phức tạp lý thuyết $p_{\mathrm{lt}}$ (trích từ \code{results/tables/complexity_slopes.csv}).}
+	\label{tab:complexity_slopes}
+	\renewcommand{\arraystretch}{1.15}
+	\scriptsize
+	\begin{tabular}{@{}llccccc@{}}
+		\toprule
+		\textbf{Thuật toán} & \textbf{Đại lượng đo} & \textbf{$\hat{p}$ đo được} & \textbf{$p_{\mathrm{lt}}$} & \textbf{Chênh lệch ($\hat{p} - p_{\mathrm{lt}}$)} & \textbf{$\mathrm{SE}(\hat{p})$} & \textbf{$R^2$} \\
+		\midrule
+		\multirow{4}{*}{\textbf{SGD/GD}}
+		& Thời gian mỗi bước $T_{\mathrm{step}}$     & $0{,}600$ & $2{,}00$ & $-1{,}400$ & $0{,}106$ & $0{,}9415$ \\
+		& Thời gian tính gradient $T_{\mathrm{grad}}$ & $1{,}201$ & $2{,}00$ & $-0{,}799$ & $0{,}108$ & $0{,}9840$ \\
+		& Bộ nhớ đỉnh riêng $M_{\mathrm{algo}}$       & $0{,}783$ & $1{,}00$ & $-0{,}217$ & $0{,}036$ & $0{,}9959$ \\
+		& Tổng bộ nhớ $M_{\mathrm{total}}$            & $1{,}935$ & $2{,}00$ & $-0{,}065$ & $0{,}016$ & $0{,}9999$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{AdaGrad}}
+		& Thời gian mỗi bước $T_{\mathrm{step}}$     & $0{,}607$ & $2{,}00$ & $-1{,}393$ & $0{,}134$ & $0{,}9112$ \\
+		& Overhead cập nhật $T_{\mathrm{upd}}$       & $0{,}244$ & $1{,}00$ & $-0{,}756$ & $0{,}088$ & $0{,}7950$ \\
+		& Bộ nhớ đỉnh riêng $M_{\mathrm{algo}}$       & $0{,}840$ & $1{,}00$ & $-0{,}160$ & $0{,}028$ & $0{,}9978$ \\
+		& Tổng bộ nhớ $M_{\mathrm{total}}$            & $1{,}917$ & $2{,}00$ & $-0{,}083$ & $0{,}020$ & $0{,}9998$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{RMSProp}}
+		& Thời gian mỗi bước $T_{\mathrm{step}}$     & $0{,}579$ & $2{,}00$ & $-1{,}421$ & $0{,}119$ & $0{,}9215$ \\
+		& Overhead cập nhật $T_{\mathrm{upd}}$       & $0{,}162$ & $1{,}00$ & $-0{,}838$ & $0{,}038$ & $0{,}9008$ \\
+		& Bộ nhớ đỉnh riêng $M_{\mathrm{algo}}$       & $0{,}818$ & $1{,}00$ & $-0{,}182$ & $0{,}031$ & $0{,}9971$ \\
+		& Tổng bộ nhớ $M_{\mathrm{total}}$            & $1{,}913$ & $2{,}00$ & $-0{,}087$ & $0{,}021$ & $0{,}9998$ \\
+		\midrule
+		\multirow{4}{*}{\textbf{Adam}}
+		& Thời gian mỗi bước $T_{\mathrm{step}}$     & $0{,}599$ & $2{,}00$ & $-1{,}401$ & $0{,}162$ & $0{,}8720$ \\
+		& Overhead cập nhật $T_{\mathrm{upd}}$       & $0{,}340$ & $1{,}00$ & $-0{,}660$ & $0{,}148$ & $0{,}7256$ \\
+		& Bộ nhớ đỉnh riêng $M_{\mathrm{algo}}$       & $0{,}847$ & $1{,}00$ & $-0{,}153$ & $0{,}027$ & $0{,}9980$ \\
+		& Tổng bộ nhớ $M_{\mathrm{total}}$            & $1{,}888$ & $2{,}00$ & $-0{,}112$ & $0{,}026$ & $0{,}9996$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{notebox}[Giải thích chênh lệch giữa bậc lý thuyết và độ dốc đo được]
+	Bảng~\ref{tab:complexity_slopes} cho thấy một kết quả rất đáng chú ý: trong khi \textbf{độ phức tạp bộ nhớ khớp sát lý thuyết} ($M_{\mathrm{data}}$ đạt $\hat{p} = 1{,}987 \approx 2{,}0$, $M_{\mathrm{total}}$ đạt $\hat{p} = 1{,}888\text{--}1{,}935$ với $R^2 > 0{,}9996$, và $M_{\mathrm{algo}}$ đạt $\hat{p} = 0{,}783\text{--}0{,}847$ tiến sát $1{,}0$ do có hằng số khung đối tượng Python cố định $\approx 2\text{ KB}$), thì \textbf{độ dốc thời gian mỗi bước} chỉ đạt $\hat{p} = 0{,}579\text{--}0{,}607$ thay vì $2{,}0$. Nguyên nhân hoàn toàn minh bạch từ số liệu tách thành phần ở Bảng~\ref{tab:complexity_summary}:
+	\begin{enumerate}
+		\item \emph{Chi phí thông dịch Python và điều phối lời gọi hàm NumPy cố định ($O(1)$):} Với các vector nhỏ $d \in [64, 512]$, thời gian vòng lặp Python + kiểm tra \code{np.isfinite} + tính chuẩn dừng tốn hằng số nền $7{,}1\text{--}12{,}3\,\mu\text{s}$/bước, lớn gấp $4\text{--}6$ lần thời gian phép nhân BLAS $Ax - b$ tại $d = 64$ ($1{,}83\,\mu\text{s}$). Do đó đường cong $T(d) \approx c_0 + c_1 d + c_2 d^2$ vẫn nằm trong vùng tiền tiệm cận bị hằng số $c_0$ kéo phẳng độ dốc.
+		\item \emph{Tăng tốc BLAS/SIMD và bộ nhớ đệm L1/L2:} Ngay cả $T_{\mathrm{grad}}$ riêng lẻ cũng chỉ có độ dốc $\hat{p} = 1{,}201$ trên $[64, 512]$ vì ma trận $64 \times 64$ ($32\text{ KB}$) nằm gọn trong L1 cache, và chỉ bắt đầu bước sang chế độ $O(d^2)$ từ $d = 256 \to 512$ (tăng $2{,}85\times$ khi $d$ tăng $2\times$, tương ứng độ dốc cục bộ $\log_2(2{,}85) \approx 1{,}51$).
+		\item \emph{Khác biệt overhead cập nhật:} Tại $d = 64$, Adam có $T_{\mathrm{upd}} = 10{,}92\,\mu\text{s}$ lớn nhất trong bốn thuật toán nên tỉ trọng gradient chỉ chiếm $14{,}4\%$ (so với $20{,}4\%$ ở SGD).
+	\end{enumerate}
+\end{notebox}
+
+Hình~\ref{fig:H3} và Hình~\ref{fig:H7} minh họa trực quan hai khía cạnh của chi phí: trên Hessian chéo $\kappa = 1000$, AdaGrad ($\eta = 1{,}0$) đạt ngưỡng nhanh nhất ($0{,}23\text{ ms}$, $22{,}8$ bước), kế đến là Adam ($1{,}50\text{ ms}$, $122{,}6$ bước), cả hai đều nhanh hơn rất nhiều so với RMSProp ($13{,}17\text{ ms}$) và GD ($15{,}81\text{ ms}$, không hội tụ).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{IMAGE/H3_error_vs_time.png}
+	\caption{Hình H3: Đường cong sai số tương đối theo thời gian thực tế (\code{ms}) của bốn thuật toán trên bài toán bậc hai Hessian đường chéo $\kappa = 1000$.}
+	\label{fig:H3}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{IMAGE/H7_complexity_loglog.png}
+	\caption{Hình H7: Đồ thị log--log của thời gian mỗi bước $T_{\mathrm{step}}(d)$, bộ nhớ đỉnh thuật toán $M_{\mathrm{algo}}(d)$ và tổng bộ nhớ $M_{\mathrm{total}}(d)$ trên bốn kích cỡ $d \in \{64, 128, 256, 512\}$ kèm đường tham chiếu $O(d)$ và $O(d^2)$.}
+	\label{fig:H7}
+\end{figure}

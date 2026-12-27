@@ -1,0 +1,103 @@
+\subsection{Tách riêng bốn nguồn sai số}
+
+Một yêu cầu cốt lõi của Phương pháp số là không gộp tổng sai số thành một con số duy nhất, bởi mỗi thành phần tuân theo một quy luật phát sinh và cách khắc phục khác nhau. Trong báo cáo của nhóm em (\code{src/analysis/errors.py} và \code{src/experiments/numerical_analysis.py}), nhóm em đo và tách riêng bốn nguồn sai số độc lập trên toàn bộ $440$ lượt chạy ($11$ cấu hình $\times 10$ hạt giống $\times 4$ thuật toán):
+\begin{enumerate}[leftmargin = 1.2cm, rightmargin = 1.2cm]
+	\item \textbf{Sai số tối ưu:} Khoảng cách $\|x_t^{(64)} - x_{\mathrm{ref}}\|_2$ đo ở kiểu \code{float64} tại vòng lặp chung cuối cùng, phản ánh mức độ hội tụ của thuật toán trong ngân sách $K = 2000$ bước.
+	\item \textbf{Sai lệch do biểu diễn số dấu phẩy động:} Khoảng cách $\|x_t^{(32)} - x_t^{(64)}\|_2$ giữa hai quỹ đạo chạy ở \code{float32} ($\epsilon_{\mathrm{mach}} \approx 1{,}19 \times 10^{-7}$) và \code{float64} ($\epsilon_{\mathrm{mach}} \approx 2{,}22 \times 10^{-16}$) trên cùng bài toán, cùng điểm khởi tạo $x_0$ và cùng vòng lặp.
+	\item \textbf{Sai số nghiệm đối chứng:} Phần dư $\|Ax_{\mathrm{ref}} - b\|_2$ trên Bài toán A ($\le 1{,}48 \times 10^{-13}$) và cận lồi mạnh $\|\nabla f(w_{\mathrm{ref}})\|_2/\lambda$ trên Bài toán B ($\le 1{,}23 \times 10^{-7}$), chứng minh sai số tham chiếu nhỏ hơn nhiều bậc so với ngưỡng đánh giá $\tau = 10^{-3}$.
+	\item \textbf{Biến thiên ngẫu nhiên:} Độ lệch chuẩn và khoảng tứ phân vị (IQR) của sai số và số bước trên $10$ hạt giống độc lập, kết hợp khoảng tin cậy bootstrap ở Mục~\ref{muc-7}.
+\end{enumerate}
+
+\begin{table}[H]
+	\centering
+	\caption{Tổng hợp tách nguồn sai số tối ưu và sai lệch biểu diễn số (\code{float32} so với \code{float64}) trên 440 lượt chạy (trích từ \code{results/tables/precision_errors.csv}).}
+	\label{tab:precision_errors}
+	\renewcommand{\arraystretch}{1.18}
+	\small
+	\begin{tabular}{@{}lcccc@{}}
+		\toprule
+		\textbf{Thuật toán} & \textbf{Số lượt đo} & \textbf{Trung vị $\|x_t^{(64)} - x_{\mathrm{ref}}\|_2$} & \textbf{Trung vị $\|x_t^{(32)} - x_t^{(64)}\|_2$} & \textbf{Cực đại $\max_t \|x_t^{(32)} - x_t^{(64)}\|_2$} \\
+		\midrule
+		\textbf{Adam}     & $110$ & $9{,}531 \times 10^{-3}$ & $4{,}756 \times 10^{-7}$ & $2{,}333 \times 10^{-1}$ \\
+		\textbf{GD / SGD} & $110$ & $2{,}527 \times 10^{-2}$ & $1{,}030 \times 10^{-5}$ & $1{,}128 \times 10^{-3}$ \\
+		\textbf{RMSProp}  & $110$ & $3{,}916 \times 10^{-2}$ & $1{,}500 \times 10^{-2}$ & $2{,}319 \times 10^{-1}$ \\
+		\textbf{AdaGrad}  & $110$ & $1{,}016 \times 10^{-2}$ & $8{,}329 \times 10^{-7}$ & $9{,}734 \times 10^{-5}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Từ Bảng~\ref{tab:precision_errors}, nhóm em rút ra hai nhận định số học quan trọng:
+\begin{itemize}
+	\item Ở chế độ thông thường, sai số tối ưu là nguồn sai số chi phối; sai lệch biểu diễn số trung vị của Adam chỉ ở mức $4{,}76 \times 10^{-7}$ (gần với $\epsilon_{\mathrm{mach}}$ của \code{float32}), nhỏ hơn rất nhiều so với sai số tối ưu $9{,}53 \times 10^{-3}$.
+	\item Tuy nhiên, ở các cấu hình khó (đặc biệt trên Bài toán C có $\delta = 10^{-8}$ hoặc khi $\kappa$ lớn), \textbf{sai lệch cực đại} $\|x_t^{(32)} - x_t^{(64)}\|_2$ của cả Adam ($0{,}2333$) và RMSProp ($0{,}2319$) tăng vọt lên mức đáng kể, lớn gấp hơn $200$ lần so với GD/SGD ($1{,}13 \times 10^{-3}$) và hơn $2300$ lần so với AdaGrad ($9{,}73 \times 10^{-5}$). Nguyên nhân số học nằm ở phép bình phương gradient $g_{t,i}^2$ trong $v_t$: với $g_{t,i} \sim 10^{-8}$, ta có $g_{t,i}^2 \sim 10^{-16}$, nằm sát vùng mất độ chính xác của \code{float32} khi cộng với các thành phần khác và khuếch đại sai số làm tròn qua phép chia cho $\sqrt{\hat{v}_{t,i}} + \varepsilon$.
+\end{itemize}
+
+\subsection{Ảnh hưởng của hằng số $\varepsilon$ đến tốc độ hội tụ và sai số}
+
+Để kiểm chứng cơ chế chuyển chế độ theo tỉ số $R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon$, nhóm em thực hiện thí nghiệm quét $\varepsilon \in \{10^{-10}, 10^{-8}, 10^{-6}, 10^{-4}\}$ trên hai cấu hình của Bài toán C ($\delta = 10^{-6}$ và $\delta = 10^{-8}$) cho Adam và RMSProp, giữ nguyên mọi tham số khác và lặp lại trên 10 hạt giống (\code{src/experiments/epsilon_sweep.py}, \code{results/tables/epsilon_summary.csv}).
+
+\begin{table}[H]
+	\centering
+	\caption{Ảnh hưởng của hằng số $\varepsilon$ trên Bài toán C với $\delta \in \{10^{-6}, 10^{-8}\}$ (trung bình trên 10 hạt giống, trích từ \code{results/tables/epsilon_summary.csv}).}
+	\label{tab:eps_sweep}
+	\renewcommand{\arraystretch}{1.15}
+	\scriptsize
+	\begin{tabular}{@{}llccccc@{}}
+		\toprule
+		\textbf{Cấu hình} & \textbf{Thuật toán} & \textbf{$\varepsilon$} & \textbf{Tỉ lệ hội tụ} & \textbf{Số bước TB (có chặn)} & \textbf{Sai số trung vị} & \textbf{Thời gian TB (ms)} \\
+		\midrule
+		\multirow{8}{*}{\code{tiny_d64_delta1e-06}}
+		& Adam    & $10^{-10}$ & $100\%$ & $122{,}6 \pm 1{,}5$   & $9{,}76 \times 10^{-4}$ & $1{,}47$ \\
+		& Adam    & $10^{-8}$  & $100\%$ & $122{,}5 \pm 1{,}7$   & $9{,}55 \times 10^{-4}$ & $1{,}36$ \\
+		& Adam    & $10^{-6}$  & $100\%$ & $121{,}9 \pm 1{,}3$   & $9{,}54 \times 10^{-4}$ & $1{,}48$ \\
+		& Adam    & $10^{-4}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $2{,}17 \times 10^{-3}$ & $24{,}68$ \\
+		\cmidrule{2-7}
+		& RMSProp & $10^{-10}$ & $90\%$  & $510{,}6 \pm 524{,}8$ & $9{,}49 \times 10^{-4}$ & $4{,}03$ \\
+		& RMSProp & $10^{-8}$  & $100\%$ & $346{,}7 \pm 39{,}0$  & $9{,}17 \times 10^{-4}$ & $2{,}89$ \\
+		& RMSProp & $10^{-6}$  & $100\%$ & $898{,}9 \pm 70{,}1$  & $9{,}98 \times 10^{-4}$ & $7{,}05$ \\
+		& RMSProp & $10^{-4}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $5{,}81 \times 10^{-1}$ & $15{,}94$ \\
+		\midrule
+		\multirow{8}{*}{\code{tiny_d64_delta1e-08}}
+		& Adam    & $10^{-10}$ & $100\%$ & $122{,}5 \pm 1{,}7$   & $9{,}55 \times 10^{-4}$ & $1{,}45$ \\
+		& Adam    & $10^{-8}$  & $100\%$ & $121{,}9 \pm 1{,}3$   & $9{,}54 \times 10^{-4}$ & $1{,}55$ \\
+		& Adam    & $10^{-6}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $2{,}85 \times 10^{-3}$ & $30{,}91$ \\
+		& Adam    & $10^{-4}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $6{,}66 \times 10^{-1}$ & $23{,}01$ \\
+		\cmidrule{2-7}
+		& RMSProp & $10^{-10}$ & $100\%$ & $346{,}7 \pm 39{,}0$  & $9{,}17 \times 10^{-4}$ & $2{,}83$ \\
+		& RMSProp & $10^{-8}$  & $100\%$ & $899{,}0 \pm 70{,}3$  & $9{,}98 \times 10^{-4}$ & $7{,}51$ \\
+		& RMSProp & $10^{-6}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $5{,}81 \times 10^{-1}$ & $18{,}23$ \\
+		& RMSProp & $10^{-4}$  & $0\%$   & $2000{,}0 \pm 0{,}0$  & $7{,}06 \times 10^{-1}$ & $16{,}09$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:eps_sweep} và Hình~\ref{fig:H5} minh họa sắc nét \textbf{ngưỡng chuyển chế độ theo $\varepsilon$}:
+\begin{itemize}
+	\item \emph{Vùng $\sqrt{\hat{v}_{t,i}} \gtrsim \varepsilon$:} Trên $\delta = 10^{-6}$ với $\varepsilon \le 10^{-6}$ và trên $\delta = 10^{-8}$ với $\varepsilon \le 10^{-8}$, Adam giữ nguyên tốc độ hội tụ ổn định $121{,}9\text{--}122{,}6$ bước ($100\%$ hội tụ).
+	\item \emph{Vùng $\sqrt{\hat{v}_{t,i}} \ll \varepsilon$ ($\varepsilon$ chi phối mẫu số):} Ngay khi $\varepsilon$ vượt quá $\delta$ khoảng hai bậc (ví dụ $\varepsilon = 10^{-4}$ với $\delta = 10^{-6}$, hoặc $\varepsilon \ge 10^{-6}$ với $\delta = 10^{-8}$), bước cập nhật suy biến về $\Delta x_{t,i} \approx -(\eta/\varepsilon)\hat{m}_{t,i}$, khiến tỉ lệ hội tụ của cả Adam lẫn RMSProp rơi thẳng từ $100\%$ xuống $0\%$! Tại $\delta = 10^{-8}, \varepsilon = 10^{-4}$, sai số cuối còn lại tới $0{,}666$ (Adam) và $0{,}706$ (RMSProp) — tức nhóm 32 tọa độ độ cong nhỏ hầu như đứng yên.
+	\item \emph{Hiện tượng bất ổn khi $\varepsilon$ quá nhỏ ở RMSProp:} Đáng chú ý, trên $\delta = 10^{-6}$ khi giảm $\varepsilon$ xuống $10^{-10}$, RMSProp mất $1/10$ hạt giống không hội tụ (độ lệch chuẩn số bước tăng từ $39{,}0$ lên $524{,}8$), do thiếu mômen bậc nhất và thiếu hiệu chỉnh độ chệch nên bước nhảy quá nhạy khi gradient tiến sát $0$.
+\end{itemize}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{IMAGE/H5_epsilon_sensitivity.png}
+	\caption{Hình H5: Độ nhạy của Adam và RMSProp theo hằng số $\varepsilon \in \{10^{-10}, 10^{-8}, 10^{-6}, 10^{-4}\}$ trên Bài toán C ($\delta \in \{10^{-6}, 10^{-8}\}$). Khi $\varepsilon$ vượt độ lớn gradient của nhóm tọa độ nhỏ, cả hai thuật toán đều mất khả năng thích nghi và chạm trần $K = 2000$ bước.}
+	\label{fig:H5}
+\end{figure}
+
+\subsection{Chẩn đoán gradient nhỏ kéo dài theo từng tọa độ}
+
+Nhóm em tiếp tục theo dõi trực tiếp từng tọa độ trong 
+
+\code{src/analysis/diagnostics.py} (\code{results/tables/tiny_gradient_streaks.csv}, Hình~\ref{fig:H6}) ở giá trị mặc định $\varepsilon = 10^{-8}$. Tại cấu hình $\delta = 10^{-8}$:
+\begin{itemize}
+	\item Trên 32 tọa độ nhóm \code{small}, \textbf{100\% số vòng lặp} của cả Adam (chuỗi liên tiếp trung vị $122{,}0$ bước) và RMSProp (chuỗi liên tiếp trung vị $892{,}0$ bước) đều rơi vào trạng thái $\varepsilon$ chi phối ($R_{t,i} < 1$, tức \code{epsilon_dominant_fraction = 1.000}).
+	\item Trong khi đó, nhóm \code{normal} của Adam có chuỗi gradient nhỏ bằng $0{,}0$ và tỉ lệ $\varepsilon$ chi phối bằng $0{,}000$; sai số tuyệt đối cuối cùng trên nhóm \code{small} của Adam ($3{,}94 \times 10^{-4}$) và nhóm \code{normal} ($7{,}00 \times 10^{-4}$) được cân bằng khá tốt nhờ mômen bậc nhất $\hat{m}_t$ tích lũy hướng đi đều đặn. Ngược lại, trên $\delta = 10^{-6}$ với RMSProp, tỉ lệ $\varepsilon$ chi phối ở nhóm \code{small} là $55{,}6\%$ và kéo dài tới $314{,}0$ bước liên tiếp, giải thích vì sao RMSProp chậm hơn Adam gần $3$ lần ($346{,}7$ so với $122{,}5$ bước).
+\end{itemize}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{IMAGE/H6_tiny_gradient.png}
+	\caption{Hình H6: Theo dõi độ lớn gradient $|g_{t,i}|$, bước cập nhật thực tế $|\Delta x_{t,i}|$, sai số tọa độ $|x_{t,i} - x_i^\star|$ và tỉ số $R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon$ giữa hai nhóm tọa độ \code{normal} và \code{small} trên Bài toán C.}
+	\label{fig:H6}
+\end{figure}

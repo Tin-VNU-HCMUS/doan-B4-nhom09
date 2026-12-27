@@ -1,0 +1,506 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+%  CÔNG TẮC KIỂM THỬ: true = in thêm trang thử các hộp ở cuối tệp
+%  Nhớ đổi thành \testmodefalse trước khi xuất bản PDF nộp thầy.
+% =====================================================================
+\newif\iftestmode
+\testmodefalse
+
+
+% =====================================================================
+%  1. GÓI
+% =====================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper, left=1.5cm, right=1.5cm, top=1.7cm,
+bottom=2.2cm, footskip=1cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{xurl} % Cho phép ngắt dòng trong các chuỗi dài
+\usepackage{subcaption}            % nạp luôn gói caption
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{float}
+
+% --- Nhóm bảng (array nạp trước) ---
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{siunitx}
+\sisetup{group-separator={.}, group-minimum-digits=4, output-decimal-marker={,}}
+
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+
+
+\usepackage{tikz}
+\usetikzlibrary{calc, scopes, backgrounds}
+\usetikzlibrary{arrows.meta, positioning, fit}
+\usepackage[most]{tcolorbox}       % đã gồm skins, breakable, listings
+\usepackage[explicit]{titlesec}
+\usepackage{fontawesome}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{comment}
+
+% --- hyperref luôn để cuối ---
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks = true,
+	linkcolor  = blue,     % \ref, \hyperref, \pageref
+	citecolor  = blue,
+	urlcolor   = blue
+}
+
+
+% =====================================================================
+%  2. VĂN BẢN VÀ DANH SÁCH
+% =====================================================================
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+% =====================================================================
+%  3. BẢNG MÀU
+% =====================================================================
+% --- Khung trang, tiêu đề, mục lục (đen dịu) ---
+\definecolor{mainblue}{gray}{0.15}
+\colorlet{darkblue}{black}
+\colorlet{lightblue}{black!4}
+\colorlet{rulegray}{black!30}
+\colorlet{bggray}{black!3}
+\colorlet{accent}{black!60}
+\colorlet{hcmutblue}{mainblue}
+
+% --- Code ---
+\definecolor{mlKeyword}{RGB}{0,0,180}
+\definecolor{mlComment}{RGB}{0,110,180}
+\definecolor{mlString} {RGB}{160,32,240}
+\definecolor{mlNumber} {RGB}{184,99,0}
+\definecolor{mlBg}     {RGB}{250,250,252}
+\definecolor{mlFrame}  {RGB}{180,180,190}
+\definecolor{mlLineNum}{RGB}{130,130,140}
+
+% --- Các hộp màu ---
+\definecolor{dgreen}{RGB}{49,79,28}
+\definecolor{lgreen}{RGB}{240,252,242}
+\definecolor{dblue}{RGB}{52,62,146}
+\definecolor{lblue}{RGB}{245,245,250}
+\definecolor{resblue}{RGB}{11,79,138}
+\definecolor{codebg}{RGB}{244,244,244}
+\definecolor{orangec}{RGB}{245,140,30}
+\definecolor{orangebg}{RGB}{255,249,230}
+\definecolor{extc}{RGB}{111,45,168}
+\definecolor{extbg}{RGB}{249,245,255}
+\definecolor{warnc}{RGB}{190,40,40}
+\definecolor{warnbg}{RGB}{255,241,241}
+
+% =====================================================================
+%  4. LỆNH TIỆN ÍCH
+% =====================================================================
+\providecommand{\pz}[9]{\begin{tabular}{|c|c|c|}\hline #1&#2&#3\\\hline #4&#5&#6\\\hline #7&#8&#9\\\hline\end{tabular}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}   % chữ mã nội dòng, tự thoát ký tự đặc biệt
+\newcommand{\term}[1]{\textit{#1}}                % thuật ngữ
+
+% =====================================================================
+%  5. STYLE CODE (LISTINGS)
+% =====================================================================
+% Cho phép chú thích tiếng Việt có dấu trong khối mã
+\lstdefinestyle{vnbase}{
+	literate=
+	{á}{{\'a}}1 {à}{{\`a}}1 {ả}{{\h{a}}}1 {ã}{{\~a}}1 {ạ}{{\d{a}}}1
+	{â}{{\^a}}1 {ấ}{{\'\^a}}1 {ầ}{{\`\^a}}1 {ẩ}{{\h{\^a}}}1 {ẫ}{{\~\^a}}1 {ậ}{{\d{\^a}}}1
+	{ă}{{\u{a}}}1 {ắ}{{\'\u{a}}}1 {ằ}{{\`\u{a}}}1 {ẳ}{{\h{\u{a}}}}1 {ẵ}{{\~\u{a}}}1 {ặ}{{\d{\u{a}}}}1
+	{é}{{\'e}}1 {è}{{\`e}}1 {ẻ}{{\h{e}}}1 {ẽ}{{\~e}}1 {ẹ}{{\d{e}}}1
+	{ê}{{\^e}}1 {ế}{{\'\^e}}1 {ề}{{\`\^e}}1 {ể}{{\h{\^e}}}1 {ễ}{{\~\^e}}1 {ệ}{{\d{\^e}}}1
+	{í}{{\'i}}1 {ì}{{\`i}}1 {ỉ}{{\h{i}}}1 {ĩ}{{\~i}}1 {ị}{{\d{i}}}1
+	{ó}{{\'o}}1 {ò}{{\`o}}1 {ỏ}{{\h{o}}}1 {õ}{{\~o}}1 {ọ}{{\d{o}}}1
+	{ô}{{\^o}}1 {ố}{{\'\^o}}1 {ồ}{{\`\^o}}1 {ổ}{{\h{\^o}}}1 {ỗ}{{\~\^o}}1 {ộ}{{\d{\^o}}}1
+	{ơ}{{\ohorn}}1 {ớ}{{\'\ohorn}}1 {ờ}{{\`\ohorn}}1 {ở}{{\h{\ohorn}}}1 {ỡ}{{\~\ohorn}}1 {ợ}{{\d{\ohorn}}}1
+	{ú}{{\'u}}1 {ù}{{\`u}}1 {ủ}{{\h{u}}}1 {ũ}{{\~u}}1 {ụ}{{\d{u}}}1
+	{ư}{{\uhorn}}1 {ứ}{{\'\uhorn}}1 {ừ}{{\`\uhorn}}1 {ử}{{\h{\uhorn}}}1 {ữ}{{\~\uhorn}}1 {ự}{{\d{\uhorn}}}1
+	{ý}{{\'y}}1 {ỳ}{{\`y}}1 {ỷ}{{\h{y}}}1 {ỹ}{{\~y}}1 {ỵ}{{\d{y}}}1
+	{đ}{{\dj}}1
+	{Á}{{\'A}}1 {À}{{\`A}}1 {Ả}{{\h{A}}}1 {Ã}{{\~A}}1 {Ạ}{{\d{A}}}1
+	{Â}{{\^A}}1 {Ấ}{{\'\^A}}1 {Ầ}{{\`\^A}}1 {Ẩ}{{\h{\^A}}}1 {Ẫ}{{\~\^A}}1 {Ậ}{{\d{\^A}}}1
+	{Ă}{{\u{A}}}1 {Ắ}{{\'\u{A}}}1 {Ằ}{{\`\u{A}}}1 {Ẳ}{{\h{\u{A}}}}1 {Ẵ}{{\~\u{A}}}1 {Ặ}{{\d{\u{A}}}}1
+	{É}{{\'E}}1 {È}{{\`E}}1 {Ẻ}{{\h{E}}}1 {Ẽ}{{\~E}}1 {Ẹ}{{\d{E}}}1
+	{Ê}{{\^E}}1 {Ế}{{\'\^E}}1 {Ề}{{\`\^E}}1 {Ể}{{\h{\^E}}}1 {Ễ}{{\~\^E}}1 {Ệ}{{\d{\^E}}}1
+	{Í}{{\'I}}1 {Ì}{{\`I}}1 {Ỉ}{{\h{I}}}1 {Ĩ}{{\~I}}1 {Ị}{{\d{I}}}1
+	{Ó}{{\'O}}1 {Ò}{{\`O}}1 {Ỏ}{{\h{O}}}1 {Õ}{{\~O}}1 {Ọ}{{\d{O}}}1
+	{Ô}{{\^O}}1 {Ố}{{\'\^O}}1 {Ồ}{{\`\^O}}1 {Ổ}{{\h{\^O}}}1 {Ỗ}{{\~\^O}}1 {Ộ}{{\d{\^O}}}1
+	{Ơ}{{\Ohorn}}1 {Ớ}{{\'\Ohorn}}1 {Ờ}{{\`\Ohorn}}1 {Ở}{{\h{\Ohorn}}}1 {Ỡ}{{\~\Ohorn}}1 {Ợ}{{\d{\Ohorn}}}1
+	{Ú}{{\'U}}1 {Ù}{{\`U}}1 {Ủ}{{\h{U}}}1 {Ũ}{{\~U}}1 {Ụ}{{\d{U}}}1
+	{Ư}{{\Uhorn}}1 {Ứ}{{\'\Uhorn}}1 {Ừ}{{\`\Uhorn}}1 {Ử}{{\h{\Uhorn}}}1 {Ữ}{{\~\Uhorn}}1 {Ự}{{\d{\Uhorn}}}1
+	{Ý}{{\'Y}}1 {Ỳ}{{\`Y}}1 {Ỷ}{{\h{Y}}}1 {Ỹ}{{\~Y}}1 {Ỵ}{{\d{Y}}}1
+	{Đ}{{\DJ}}1
+}
+
+% Style chính: mã Python
+\lstdefinestyle{pythonstyle}{
+	style           = vnbase,
+	language        = Python,
+	basicstyle      = \linespread{1.1}\ttfamily\footnotesize,
+	keywordstyle    = \color{mlKeyword}\bfseries,
+	commentstyle    = \color{mlComment}\itshape,
+	stringstyle     = \color{mlString},
+	identifierstyle = \color{black},
+	emphstyle       = \color{mlNumber}\bfseries,
+	morekeywords    = {
+		async, await, nonlocal, self, cls, super,
+		abstractmethod, property, staticmethod, classmethod,
+		isinstance, len, range, enumerate, zip, dict, list, set, tuple
+	},
+	morecomment     = [l]{\#},
+	emph            = {True, False, None},
+	numbers         = left,
+	numberstyle     = \tiny\color{mlLineNum},
+	stepnumber      = 1,
+	numbersep       = 8pt,
+	breaklines        = true,
+	breakatwhitespace = false,
+	columns           = flexible,
+	breakindent       = 20pt,
+	postbreak         = \mbox{\textcolor{mlFrame}{$\hookrightarrow$}\space},
+	frame             = none,
+	backgroundcolor   = \color{mlBg},
+	xleftmargin       = 2.2em,
+	xrightmargin      = 0pt,
+	framexleftmargin  = 2.2em,
+	framexrightmargin = 0pt,
+	framextopmargin   = 4pt,
+	framexbottommargin= 4pt,
+	aboveskip         = 1em,
+	belowskip         = 0pt,
+	captionpos        = b,
+	tabsize         = 4,
+	keepspaces      = true,
+	showstringspaces= false
+}
+
+% Style cho văn bản thuần: cây thư mục, kết quả in ra, sơ đồ chữ
+\lstdefinestyle{planstyle}{
+	style=vnbase,
+	language={}, basicstyle=\ttfamily\footnotesize, numbers=left,
+	numberstyle=\tiny\color{gray}, numbersep=6pt, xleftmargin=12pt,
+	breaklines=true, columns=fullflexible, showstringspaces=false,
+	aboveskip=2pt, belowskip=2pt, backgroundcolor=\color{codebg}
+}
+\lstset{style=pythonstyle, inputencoding=utf8}
+
+% Nhãn caption của khối mã
+\captionsetup[lstlisting]{
+	format=plain,
+	labelfont={bf,color=hcmutblue},
+	textfont={normalfont,color=black},
+	labelsep=colon,
+	justification=centering,
+	singlelinecheck=true,
+	margin=0pt,
+	skip=6pt
+}
+
+% =====================================================================
+%  6. CÁC HỘP TCOLORBOX
+% =====================================================================
+\tcbset{common/.style={enhanced,breakable,before skip=12pt,after skip=8pt}}
+
+% --- Hộp code (header xanh lá) ---
+\newtcolorbox{pybox}[1]{common,colback=codebg,colframe=dgreen,colbacktitle=dgreen,
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={#1},boxrule=0.8pt,arc=3pt,
+	left=2pt,right=2pt,top=2pt,bottom=2pt}
+
+% --- Hộp kết quả (header xanh dương đậm) ---
+\newtcolorbox{resbox}[1]{common,colback=codebg,colframe=resblue,colbacktitle=resblue,
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={#1},boxrule=0.8pt,arc=3pt,
+	left=2pt,right=2pt,top=2pt,bottom=2pt}
+
+% --- Hộp bối cảnh / bài toán (xanh dương, vạch trái) ---
+\newtcolorbox{ctxbox}[1]{common,colback=lblue,colframe=lblue,boxrule=0pt,arc=3pt,
+	borderline west={3pt}{0pt}{dblue},
+	attach boxed title to top left={xshift=4mm,yshift=-3mm},
+	boxed title style={colback=dblue,colframe=dblue,arc=3pt,boxrule=0pt},
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faLightbulbO\ #1},top=4mm}
+
+% --- Hộp định nghĩa (xanh lá, vạch trái) ---
+\newtcolorbox{infobox}[1]{common,colback=lgreen,colframe=lgreen,boxrule=0pt,arc=3pt,
+	borderline west={3pt}{0pt}{dgreen},
+	attach boxed title to top left={xshift=4mm,yshift=-3mm},
+	boxed title style={colback=dgreen,colframe=dgreen,arc=3pt,boxrule=0pt},
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faInfoCircle\ #1},top=4mm}
+
+% --- Hộp lưu ý (cam). Tiêu đề mặc định: "Lưu ý" ---
+\newtcolorbox{notebox}[1][Lưu ý]{common,colback=orangebg,colframe=orangec,boxrule=0.8pt,arc=3pt,
+	attach boxed title to top left={xshift=4mm,yshift=-3mm},
+	boxed title style={colback=orangec,colframe=orangec,arc=3pt,boxrule=0pt},
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faInfoCircle\ #1},top=4mm}
+
+% --- Hộp mở rộng (tím). Tiêu đề mặc định: "Mở rộng" ---
+\newtcolorbox{extbox}[1][Mở rộng]{common,colback=extbg,colframe=extc,boxrule=0.8pt,arc=3pt,
+	attach boxed title to top left={xshift=4mm,yshift=-3mm},
+	boxed title style={colback=extc,colframe=extc,arc=3pt,boxrule=0pt},
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faRocket\ #1},top=4mm}
+
+% --- Hộp cảnh báo (đỏ). Tiêu đề mặc định: "Cạm bẫy" ---
+\newtcolorbox{warnbox}[1][Cạm bẫy]{common,colback=warnbg,colframe=warnc,boxrule=0.8pt,arc=3pt,
+	attach boxed title to top left={xshift=4mm,yshift=-3mm},
+	boxed title style={colback=warnc,colframe=warnc,arc=3pt,boxrule=0pt},
+	coltitle=white,fonttitle=\sffamily\bfseries\small,title={\faExclamationTriangle\ #1},top=4mm}
+
+% --- Hộp đề bài ---
+\newtcolorbox{mybox}[2][]{
+	enhanced,
+	skin=enhancedlast jigsaw,
+	attach boxed title to top left={xshift=-4mm,yshift=-0.5mm},
+	fonttitle=\bfseries\sffamily,
+	colbacktitle=mainblue,
+	colframe=mainblue,
+	interior style={
+		top color=lightblue!60,
+		bottom color=lightblue
+	},
+	boxed title style={
+		empty, arc=0pt, outer arc=0pt, boxrule=0pt
+	},
+	underlay boxed title={
+		\fill[mainblue]
+		(title.north west) -- (title.north east) --
+		+(\tcboxedtitleheight-1mm,-\tcboxedtitleheight+1mm) --
+		([xshift=4mm,yshift=0.5mm]frame.north east) --
+		+(0mm,-1mm) -- (title.south west) -- cycle;
+		\fill[darkblue]
+		([yshift=-0.5mm]frame.north west) -- +(-0.4,0) -- +(0,-0.3) -- cycle;
+		\fill[darkblue]
+		([yshift=-0.5mm]frame.north east) -- +(0,-0.3) -- +(0.4,0) -- cycle;
+	},
+	title={\textit{#2}},
+	#1}
+
+% --- Hộp "Bài làm" ---
+\newtcolorbox{solution}{
+	enhanced,
+	breakable,
+	colback = white,
+	colbacktitle = white,
+	coltitle = black,
+	boxrule = 0pt,
+	frame hidden,
+	borderline west = {0.5mm}{0mm}{black},
+	fonttitle = \bfseries\sffamily,
+	before skip = 3ex,
+	after skip = 3ex,
+	title = {
+		\begin{center}
+			\faEdit\ Bài làm
+	\end{center}}
+}
+
+% --- Hộp ghi chú / nhận xét (xám, vạch trái) ---
+\newtcolorbox{ghichu}[1][Ghi chú]{
+	enhanced,
+	breakable,
+	colback = bggray,
+	colframe = mainblue,
+	boxrule = 0pt,
+	frame hidden,
+	borderline west = {2pt}{0pt}{mainblue},
+	fonttitle = \bfseries\sffamily,
+	title = {#1}
+}
+
+% --- Hộp mục lục ---
+\tcbset{
+	academicTOC/.style={
+		enhanced,
+		breakable,
+		colback=bggray,
+		frame hidden,
+		boxrule=0pt,
+		arc=0pt,
+		outer arc=0pt,
+		borderline west={3pt}{0pt}{mainblue},
+		title={\Large\textbf{#1}},
+		coltitle=mainblue,
+		colbacktitle=bggray,
+		fonttitle=\bfseries,
+		attach title to upper,
+		after title={\vspace{0.4em}\hrule\vspace{0.6em}},
+		before skip=1.5em,
+		after skip=1em
+	}
+}
+
+% =====================================================================
+%  7. TIÊU ĐỀ MỤC
+% =====================================================================
+\renewcommand{\thesection}{\arabic{section}}
+
+\newcommand{\naforme}[2][mainblue]{%
+	\tikz[baseline=(a.base)]{
+		\node[inner sep=6pt, anchor=base, minimum height=24pt,
+		fill=lightblue, text=#1] (a) {#2};
+	}%
+}
+
+\titleformat{\section}
+{\bf\Large\filcenter}
+{}
+{0pt}
+{
+	\tikzpicture[baseline=(a.base)]
+	\node[anchor=base, minimum height=24pt, xscale=1.5, inner sep=2pt] (a) {\phantom{\thesection}};
+	\scoped[on background layer]{
+		\fill[rulegray]([xshift=-2pt,yshift=-2pt]a.north west)rectangle([xshift=-2pt,yshift=-2pt]a.south east);
+		\fill[mainblue](a.north west)rectangle(a.south east);
+	}
+	\node[white, anchor=base, xscale=1.5, inner sep=2pt] at (a.base) {\thesection};
+	\node[anchor=west, xshift=2mm] at (a.east) {\naforme[mainblue]{#1}};
+	\endtikzpicture
+}
+\titlespacing*{\section}{0pt}{2.2ex plus 0.8ex minus .2ex}{1.3ex plus .2ex}
+
+\titleformat{\subsection}
+{\bf}
+{\tikzpicture[baseline=(a.base)]
+	\node[white, fill=mainblue, scale=1.15, inner sep=3pt] (a) {\thesubsection};
+	\scoped[on background layer]{
+		\fill[rulegray]([xshift=-2pt,yshift=-2pt]a.north west)rectangle([xshift=-2pt,yshift=-2pt]a.south east);
+	}
+	\node[text=mainblue, anchor=west] at (a.east) {#1};
+	\endtikzpicture}
+{0pt}{}
+
+% =====================================================================
+%  8. HEADER VÀ FOOTER
+% =====================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{28pt}
+
+\fancyhead[L]{
+	\begin{tabular}{rl}
+		\begin{picture}(25,15)(0,0)
+			\put(0,-8){\includegraphics[width=10mm, height=8mm]{HCMUS_LOGO.png}}
+		\end{picture}&
+		\begin{tabular}{l}
+			\textbf{\bf \ttfamily Trường Đại học Khoa Học Tự Nhiên - ĐHQG TP.HCM}\\
+			\textbf{\bf \ttfamily Khoa Toán - Tin học}
+		\end{tabular}
+	\end{tabular}
+}
+
+\fancyfoot[L]{%
+	\parbox[b]{0.8\textwidth}{%
+		\scriptsize \ttfamily Đồ án cuối kỳ -- Phương pháp số cho Khoa học Dữ liệu -- Nhóm 09 (Đề tài B4) \\
+		Niên khoá 2026 -- 2027%
+	}%
+}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+
+
+
+\usetikzlibrary{shapes.multipart,shapes.geometric}
+\tikzset{
+	lop/.style={draw, rectangle split, rectangle split parts=3, font=\ttfamily\scriptsize, align=left, inner sep=3pt, fill=white},
+	kethua/.style={-{Triangle[open,length=3mm,width=3mm]}},
+	chua/.style={{Diamond[open,length=4mm,width=2.2mm]}-{Straight Barb}},
+	phuthuoc/.style={dashed,-{Straight Barb}},
+	nhan/.style={font=\scriptsize, fill=white, inner sep=1pt}
+}
+
+\newcommand{\tentest}[1]{\nolinkurl{#1}}
+
+
+\newcommand{\efflr}{\eta^{\mathrm{eff}}}
+
+% =====================================================================
+%  NỘI DUNG
+% =====================================================================
+\begin{document}
+	\renewcommand{\baselinestretch}{1}
+
+	% Lưu ý giới hạn 10 trang (mục 8.2 kế hoạch): nếu vượt 10 trang thì bỏ comment trang bìa rời
+	\input{cover-page.sty}
+	\pagebreak
+
+	\section*{MỤC LỤC}
+	\addcontentsline{toc}{section}{MỤC LỤC}
+
+	\begin{tcolorbox}[academicTOC={B4. Adam mạnh ở đâu và yếu ở đâu?}]
+		\begin{enumerate}[leftmargin=2.5em, itemsep=3pt, label=\color{mainblue}\textbf{\arabic*.}]
+			\item \hyperref[muc-1]{Bài toán, dữ liệu và sự thật đối chứng} \dotfill \textbf{Trang \pageref{muc-1}}
+			\item \hyperref[muc-2]{Các phương án số học được so sánh} \dotfill \textbf{Trang \pageref{muc-2}}
+			\item \hyperref[muc-3]{Độ chính xác: sai số đo được và nguồn gốc} \dotfill \textbf{Trang \pageref{muc-3}}
+			\item \hyperref[muc-4]{Độ phức tạp và chi phí} \dotfill \textbf{Trang \pageref{muc-4}}
+			\item \hyperref[muc-5]{Ưu điểm và nhược điểm} \dotfill \textbf{Trang \pageref{muc-5}}
+			\item \hyperref[muc-6]{Bảng quyết định và thí nghiệm nghịch} \dotfill \textbf{Trang \pageref{muc-6}}
+			\item \hyperref[muc-7]{Định lượng bất định} \dotfill \textbf{Trang \pageref{muc-7}}
+			\item \hyperref[muc-8]{Hạn chế, dự đoán sai và điều sẽ làm khác} \dotfill \textbf{Trang \pageref{muc-8}}
+		\end{enumerate}
+	\end{tcolorbox}
+
+\begin{center}
+	\textbf{\Large THÀNH VIÊN THỰC HIỆN (NHÓM 09 -- ĐỀ TÀI B4)}
+
+	\medskip
+
+	\renewcommand{\arraystretch}{1.35}
+	\setlength{\tabcolsep}{8pt}
+	\begin{tabular}{ccccc}
+		\toprule
+		\textbf{Họ và tên} & \textbf{MSSV} & \textbf{Phương án phụ trách} & \textbf{Đóng góp} & \textbf{Nhóm} \\
+		\midrule
+		Trần Thái Toàn         & 24110256 & AdaGrad   & 25\% & \multirow{4}{*}{09} \\
+		Nguyễn Ngọc Thùy Trâm  & 24110259 & GD và SGD & 25\% & \\
+		Bùi Thành Tín          & 24110254 & Adam      & 25\% & \\
+		Lê Mỹ Tài              & 24110235 & RMSProp   & 25\% & \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+	\pagebreak
+
+	% ---------- MỤC 1 (Toàn) ----------
+	\section{Bài toán, dữ liệu và sự thật đối chứng}\label{muc-1}
+	\input{NOI_DUNG/Muc1_BaiToanDuLieu}
+
+	% ---------- MỤC 2 (Tín) ----------
+	\section{Các phương án số học được so sánh}\label{muc-2}
+	\input{NOI_DUNG/Muc2_PhuongAnSoHoc}
+
+	% ---------- MỤC 3 (Tài) ----------
+	\section{Độ chính xác: sai số đo được và nguồn gốc}\label{muc-3}
+	\input{NOI_DUNG/Muc3_DoChinhXac}
+
+	% ---------- MỤC 4 (Trâm) ----------
+	\section{Độ phức tạp và chi phí}\label{muc-4}
+	\input{NOI_DUNG/Muc4_DoPhucTapChiPhi}
+
+	% ---------- MỤC 5 (Trâm) ----------
+	\section{Ưu điểm và nhược điểm}\label{muc-5}
+	\input{NOI_DUNG/Muc5_UuNhuocDiem}
+
+	% ---------- MỤC 6 (Tín) ----------
+	\section{Bảng quyết định và thí nghiệm nghịch}\label{muc-6}
+	\input{NOI_DUNG/Muc6_QuyetDinhThiNghiemNghich}
+
+	% ---------- MỤC 7 (Tài) ----------
+	\section{Định lượng bất định}\label{muc-7}
+	\input{NOI_DUNG/Muc7_DinhLuongBatDinh}
+
+	% ---------- MỤC 8 (Tín) ----------
+	\section{Hạn chế, dự đoán sai và điều sẽ làm khác}\label{muc-8}
+	\input{NOI_DUNG/Muc8_HanCheDuDoan}
+    
+\end{document}

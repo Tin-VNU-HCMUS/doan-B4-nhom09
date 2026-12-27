@@ -1,0 +1,88 @@
+\begin{titlepage}
+	
+	\begin{tikzpicture}[remember picture,overlay]
+		
+		% --- Khung ngoài cân giữa trang ---
+		\draw[blue!70!black,line width=4pt]
+		([xshift=-2cm,yshift=-2cm]current page.north east) coordinate (A)
+		--
+		([xshift=2cm,yshift=-2cm]current page.north west) coordinate (B)
+		--
+		([xshift=2cm,yshift=2cm]current page.south west) coordinate (C)
+		--
+		([xshift=-2cm,yshift=2cm]current page.south east) coordinate (D)
+		-- cycle;
+		
+		% --- Đường viền trong 1 ---
+		\draw ([yshift=0.5cm,xshift=-0.5cm]A) --
+		([yshift=0.5cm,xshift=0.5cm]B) --
+		([yshift=-0.5cm,xshift=0.5cm]B) --
+		([yshift=-0.5cm,xshift=-0.5cm]B) --
+		([yshift=0.5cm,xshift=-0.5cm]C) --
+		([yshift=0.5cm,xshift=0.5cm]C) --
+		([yshift=-0.5cm,xshift=0.5cm]C) --
+		([yshift=-0.5cm,xshift=-0.5cm]D) --
+		([yshift=0.5cm,xshift=-0.5cm]D) --
+		([yshift=0.5cm,xshift=0.5cm]D) --
+		([yshift=-0.5cm,xshift=0.5cm]A) --
+		([yshift=-0.5cm,xshift=-0.5cm]A) --
+		([yshift=0.5cm,xshift=-0.5cm]A);
+		
+		% --- Đường viền trong 2 ---
+		\draw ([yshift=-0.3cm,xshift=0.3cm]A) --
+		([yshift=-0.3cm,xshift=-0.3cm]B) --
+		([yshift=0.3cm,xshift=-0.3cm]B) --
+		([yshift=0.3cm,xshift=0.3cm]B) --
+		([yshift=-0.3cm,xshift=0.3cm]C) --
+		([yshift=-0.3cm,xshift=-0.3cm]C) --
+		([yshift=0.3cm,xshift=-0.3cm]C) --
+		([yshift=0.3cm,xshift=0.3cm]D) --
+		([yshift=-0.3cm,xshift=0.3cm]D) --
+		([yshift=-0.3cm,xshift=-0.3cm]D) --
+		([yshift=0.3cm,xshift=-0.3cm]A) --
+		([yshift=0.3cm,xshift=0.3cm]A) --
+		([yshift=-0.3cm,xshift=0.3cm]A);
+		
+	\end{tikzpicture}
+	
+	
+	\begin{center}
+		\textbf{\Large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\
+		\textbf{\Large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN TP.HCM}\\
+		\textbf{\large KHOA TOÁN – TIN HỌC}\\
+		\textbf{\large BỘ MÔN ỨNG DỤNG TIN HỌC}
+	\end{center}
+	
+	\vspace{1 cm}
+	
+	\begin{center}
+		\includegraphics[scale=0.14]{HCMUS_LOGO.png}
+	\end{center}
+	
+	\vspace{1 cm}
+	
+	
+	\begin{center}
+		{\huge\bfseries BÁO CÁO ĐỒ ÁN CUỐI KỲ}\\[0.4cm]
+		{\Large\bfseries PHƯƠNG PHÁP SỐ CHO KHOA HỌC DỮ LIỆU}\\[0.5cm]
+		{\large\bfseries Đề tài B4: Adam mạnh ở đâu và yếu ở đâu?}\\[0.8cm]
+	\end{center}
+	% ===============================================
+	
+	\vspace{1.2cm}
+	
+	\begin{center}
+		\begin{tabular}{rl}
+			\textbf{Giảng viên phụ trách:} & ThS. Hà Minh Tuấn\\[0.2cm]
+			\textbf{Lớp:} & 24TTH\_TN\\[0.2cm]
+			\textbf{Nhóm thực hiện:} & Nhóm 09\\[0.2cm]
+		\end{tabular}
+	\end{center}
+	
+	\vspace{2.23 cm}
+	
+	\begin{center}
+		{\large TP. Hồ Chí Minh, 2026}
+	\end{center}
+	
+\end{titlepage}
