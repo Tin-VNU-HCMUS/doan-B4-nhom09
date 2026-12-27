@@ -95,6 +95,7 @@ class TestSGDAndAdaGradProperties(unittest.TestCase):
             x0 = tao_diem_khoi_tao_lech_thang(prob["x_ref"], 1e-2, 1e2, seed=seed)
             batches = tao_chuoi_chi_so_lo(prob["n_components"], cfg["max_iter"], seed=seed)
             res = sgd_optimize(prob, x0, cfg, seed=seed, batch_indices=batches)
+            self.assertAlmostEqual(res["final_grad_norm"], np.linalg.norm(prob["grad"](res["x"])))
             errs = res["history"]["rel_err"]
             self.assertEqual(res["status"], "converged")
             self.assertIn(res["n_iter"], (3, 4))
@@ -117,6 +118,7 @@ class TestSGDAndAdaGradProperties(unittest.TestCase):
         }
         x0 = prob["x_ref"] + np.array([1.0, 1.0])
         res = sgd_optimize(prob, x0, cfg)
+        self.assertAlmostEqual(res["final_grad_norm"], np.linalg.norm(prob["grad"](res["x"])))
         errs = res["history"]["rel_err"]
         for k in range(1, len(errs)):
             self.assertLessEqual(errs[k] / errs[k - 1], q_theory + 1e-12)

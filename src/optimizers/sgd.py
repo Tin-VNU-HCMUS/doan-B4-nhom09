@@ -60,6 +60,15 @@ def _extract_batch_size(config: Dict[str, Any]) -> Optional[int]:
         return int(config["batch_size"])
     return None
 
+def _full_grad_norm(objective: Dict[str, Any], x: np.ndarray) -> float:
+    """Tinh chuan Euclid cua gradient day du tai x, ke ca khi chay SGD."""
+    grad = np.asarray(objective["grad"](x), dtype=np.float64)
+    if grad.shape != x.shape:
+        raise ValueError(f"Gradient co shape {grad.shape} nhung x co shape {x.shape}.")
+    if not np.all(np.isfinite(grad)):
+        return float("nan")
+    return float(np.linalg.norm(grad))
+
 def toi_uu(
     objective: Dict[str, Any],
     x0: np.ndarray,
@@ -122,7 +131,7 @@ def toi_uu(
             "status": "converged",
             "rel_err": 0.0,
             "elapsed_s": elapsed_s,
-            "final_grad_norm": float(np.linalg.norm(objective["grad"](x))),
+            "final_grad_norm": _full_grad_norm(objective, x),
             "dtype": str(dtype),
             "history": None,
         }
@@ -131,7 +140,6 @@ def toi_uu(
     status = "max_iter"
     rel_err = 1.0
     n_iter = 0
-    final_grad_norm = float("nan")
 
     history = None
     if record_history:
@@ -157,7 +165,6 @@ def toi_uu(
                 status = "numerical_error"
                 break
 
-            final_grad_norm = float(np.linalg.norm(g.astype(np.float64)))
             step = (lr * g).astype(dtype)
             x = (x - step).astype(dtype)
             n_iter = t
@@ -189,6 +196,8 @@ def toi_uu(
                 break
 
     elapsed_s = time.perf_counter() - t0
+    # Tinh tai nghiem cuoi, ngoai khoang do thoi gian cua vong lap.
+    final_grad_norm = float("nan") if status == "numerical_error" else _full_grad_norm(objective, x)
     return {
         "optimizer": opt_label,
         "x": x,
