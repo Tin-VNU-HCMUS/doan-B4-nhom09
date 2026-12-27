@@ -24,4 +24,4 @@
 [OK] Wrote complexity_raw.csv, complexity_summary.csv, complexity_slopes.csv.
 [OK] Saved figure results/figures/H7_complexity_loglog.png.
 [OK] Saved figure results/figures/H4_logistic_sparsity.png.
-[DONE] Total runtime: 238.500s
+[DONE] Total runtime: 111.514s
