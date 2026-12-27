@@ -123,7 +123,7 @@ Từ bảng tổng hợp \code{results/tables/pros_cons.csv} trên toàn bộ $1
 		\textbf{AdaGrad} (Toàn)
 		& \textbullet\ Sau khi hiệu chỉnh $\eta = 1{,}0$: tỉ lệ hội tụ đạt $55{,}45\%$ (TB $983{,}1$ bước, $15{,}31\text{ ms}$), thắng nhanh nhất trên Hessian chéo $\kappa = 1000$ ($22{,}8$ bước, $0{,}23\text{ ms}$) và đạt $23{,}5$ bước trên logistic thưa $95\%$.\par
 		  \textbullet\ Bộ nhớ đỉnh thấp thứ hai ($9{,}34\text{ KB}$), ổn định biểu diễn số tốt nhất (sai lệch \code{float32} cực đại chỉ $9{,}73 \times 10^{-5}$).
-		& \textbullet\ Bộ tích lũy $G_t$ tăng đơn điệu khiến bước học tắt sớm ở các bài toán khó: thất bại ($0/10$) trên Hessian xoay $30^\circ\text{--}45^\circ$ (sai số $1{,}87 \times 10^{-2}$), gradient rất nhỏ $\delta = 10^{-8}$ (sai số $0{,}579$) và ca nghịch SGD (sai số $0{,}191$). \\
+		& \textbullet\ Khi $G_t$ tăng, bước học hiệu dụng giảm. AdaGrad hội tụ $1/10$ lần ở góc $15^\circ$, $0/10$ ở cả $30^\circ$ và $45^\circ$, đồng thời $0/10$ trên ca gradient nhỏ $\delta=10^{-8}$ và ca nghịch SGD. \\
 		\midrule
 		\textbf{RMSProp} (Tài)
 		& \textbullet\ Khắc phục tắt bước học của AdaGrad trên gradient nhỏ: đạt $10/10$ hội tụ ở cả $\delta = 10^{-6}$ ($346{,}7$ bước) và $\delta = 10^{-8}$ ($899{,}0$ bước).\par

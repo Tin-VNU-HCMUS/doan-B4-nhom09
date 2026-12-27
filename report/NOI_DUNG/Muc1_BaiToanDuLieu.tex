@@ -11,7 +11,7 @@ Xuất phát từ vấn đề đó, trong đồ án cuối kỳ của nhóm em (
 \end{enumerate}
 
 \begin{ctxbox}{Nguyên tắc nền: biến cố định và biến độc lập}
-	Trong toàn bộ báo cáo của nhóm em, \textbf{bài toán, dữ liệu, điểm khởi tạo, chuỗi chỉ số batch ngẫu nhiên, số sách vòng lặp ($K = 2000$) và điều kiện dừng đều được giữ cố định}. Biến độc lập duy nhất được khảo sát là \textbf{lựa chọn thuật toán tối ưu và tham số số học} ($\varepsilon$, kiểu dấu phẩy động \code{float64}/\code{float32}). Mọi kết luận đều dựa trên ba đại lượng đo được: \emph{sai số so với nghiệm đối chứng}, \emph{chi phí tính toán} (số vòng lặp, thời gian thực tế, bộ nhớ đỉnh) và \emph{tính ổn định} trên $S = 10$ hạt giống độc lập (\code{1042..1051}).
+	Trong thí nghiệm chính, nhóm em so sánh bốn thuật toán trên $11$ cấu hình, mỗi cấu hình dùng $10$ hạt giống (\code{1042..1051}). Với mỗi cặp cấu hình và hạt giống, các thuật toán dùng cùng dữ liệu, điểm khởi tạo $x_0$, chuỗi chỉ số mẫu nếu có lấy mẫu ngẫu nhiên, ngân sách $K=2000$ bước và tiêu chuẩn dừng. Nhóm đánh giá sai số so với nghiệm đối chứng, chi phí tính toán và độ ổn định qua các lần chạy. Các thí nghiệm bổ sung khảo sát ảnh hưởng của $\varepsilon$, kiểu số (\code{float64}, \code{float32}) và kích cỡ bài toán.
 \end{ctxbox}
 
 \subsection{Ba họ bài toán thực nghiệm và thí nghiệm nghịch}
@@ -94,15 +94,24 @@ Mọi đánh giá độ chính xác trong báo cáo của nhóm em đều dựa 
 	\end{tabular}
 \end{table}
 
-Bảng~\ref{tab:ref_check} cho thấy cả $11/11$ cấu hình đều đạt độ chính xác đối chứng rất cao (cận sai số lớn nhất chỉ $1{,}23 \times 10^{-7}$ trên \code{logistic_n1000_d64_sp95}, nhỏ hơn gần bốn bậc so với ngưỡng dừng $\tau = 10^{-3}$). Nhóm em áp dụng \textbf{một tiêu chuẩn dừng duy nhất} cho mọi thuật toán theo sai số tương đối:
+Cả $11/11$ cấu hình đều đạt kiểm tra nghiệm đối chứng ở Bảng~\ref{tab:ref_check}. Cận sai số tuyệt đối lớn nhất là $1{,}23\times10^{-7}$ trên \code{logistic_n1000_d64_sp95}. Trong thí nghiệm chính, nhóm đánh giá hội tụ theo sai số tương đối so với khoảng cách ban đầu và dừng khi
 \begin{equation}\label{eq:stop}
-	e_t = \frac{\|x_t - x_{\mathrm{ref}}\|_2}{\|x_0 - x_{\mathrm{ref}}\|_2} \le \tau = 10^{-3}, \qquad \text{hoặc } t = K = 2000,
+	e_t = \frac{\|x_t - x_{\mathrm{ref}}\|_2}{\|x_0 - x_{\mathrm{ref}}\|_2} \le \tau = 10^{-3}, \qquad \text{hoặc } t = K = 2000.
 \end{equation}
-và phân loại minh bạch từng lần chạy thành bốn trạng thái (\code{converged}, \code{max_iter}, \code{diverged} khi $e_t > 10^6$, và \code{numerical_error} khi xuất hiện \code{NaN}/\code{Inf}), nhóm em không loại bỏ đi các lần chạy thất bại. Lý do nhóm em chọn chuẩn sai số nghiệm thay vì chuẩn gradient là để tránh hiện tượng dừng giả trên Bài toán C, nơi $\|\nabla f(x_t)\|_2$ có thể rất nhỏ trong khi các tọa độ có $\delta = 10^{-8}$ vẫn còn cách rất xa $x^\star$.
+Mỗi lần chạy được ghi nhận là hội tụ (\code{converged}), hết ngân sách (\code{max_iter}), phân kỳ (\code{diverged}, khi $e_t>10^6$) hoặc gặp lỗi số học (\code{numerical_error}, khi xuất hiện \code{NaN}/\code{Inf}). Nhóm giữ lại cả các lần chạy thất bại. Tiêu chuẩn dựa trên khoảng cách đến nghiệm giúp tránh dừng sớm ở Bài toán C, nơi gradient có thể rất nhỏ dù các tọa độ có $\delta=10^{-8}$ còn cách xa nghiệm.
 
 \subsection{Kiến trúc luồng xử lý dữ liệu và thực thi của kho mã nguồn}
 
-Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo kiến trúc phân tầng, tách bạch cấu hình (\code{config.yaml}), bộ sinh bài toán (\code{src/problems/}), bốn thuật toán tối ưu theo giao diện thống nhất \code{toi_uu}/\code{optimize} (\code{src/optimizers/}), tầng phân tích chuyên sâu (\code{src/experiments/}, \code{src/analysis/}) và điểm vào duy nhất \code{scripts/run_all.py}. Hình~\ref{fig:workflow} mô tả đầy đủ luồng dữ liệu và điều phối thực thi đầu--cuối (End-to-End Workflow) của hệ thống.
+Hình~\ref{fig:workflow} mô tả quy trình từ dữ liệu đầu vào đến các bảng và hình. Để tái tạo bộ kết quả, chạy lần lượt ba lệnh sau từ thư mục gốc của dự án.
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \code{python scripts/run_all.py --config config.yaml}\\
+    Lệnh chính tạo \code{results/ket_qua.csv} ($440$ dòng), $18$ bảng CSV và $10$ hình PNG. Thời gian $111{,}514$ giây trong \code{results/run_log.txt} chỉ tính cho lần chạy lệnh này.
+    \item \code{python -m src.experiments.adam_strength --calibrate}\\
+    Bổ sung bảng hiệu chỉnh bước học \code{adam_calibration.csv}.
+    \item \code{python -m src.experiments.adam_weakness --lr 0.3}\\
+    Bổ sung bảng \code{adam_weakness_sgd_ce.csv} cho ca nghịch SGD.
+\end{enumerate}
+Tổng cộng có $20$ bảng trong \code{results/tables/} và một tệp kết quả chính \code{results/ket_qua.csv}.
 
 
 
@@ -173,7 +182,7 @@ Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo ki�
 			% ---------- TẦNG 3 ----------
 			\layer{t3}{-7.35}{2.95}{cC}{3}{BỐN PHƯƠNG ÁN TỐI ƯU SỐ HỌC (\texttt{src/optimizers/}, giao diện \texttt{toi\_uu/optimize})}
 			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (0.3,-8.28) {\ttl{GD / SGD}\\[3pt]
-				\texttt{sgd.py} (Trâm)\\[2pt] $\eta^\star$ độ cong / $\eta=1{,}0$};
+				\texttt{sgd.py} (Trâm)\\[2pt] $\eta$ theo độ cong / $\eta=1{,}0$};
 			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (4.767,-8.28) {\ttl{AdaGrad}\\[3pt]
 				\texttt{adagrad.py} (Toàn)\\[2pt] $\eta=1{,}0,\ \varepsilon=10^{-8}$};
 			\node[box={cC}{4.0cm}, minimum height=1.75cm] at (9.233,-8.28) {\ttl{RMSProp}\\[3pt]
@@ -197,7 +206,7 @@ Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo ki�
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (0.3,-16.08) {\ttl{\texttt{results/ket\_qua.csv}}\\ \ttl{(440 dòng)}\\[3pt]
 				+ 20 bảng CSV trong\\ \texttt{results/tables/} \& \texttt{run\_log.txt}};
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (6.25,-16.08) {\ttl{\texttt{results/figures/*.png}}\\[3pt]
-				10 đồ thị chuẩn 150 dpi\\ (\texttt{H1}--\texttt{H8}, quỹ đạo 2D)};
+				10 hình PNG\\ (\texttt{H1}--\texttt{H8} và 2 hình bổ sung)};
 			\node[key={cE}{5.5cm}, minimum height=1.75cm] at (12.2,-16.08) {\ttl{Kiểm thử \& Tái lập}\\[3pt]
                 22 kiểm thử và 4 kiểm thử con đạt\\ \texttt{Nhom09\_DoAn.ipynb}\\ (đọc kết quả hoặc chạy lại)};
 			
@@ -208,6 +217,6 @@ Toàn bộ kho mã nguồn \code{doan-B4-nhom09} được thiết kế theo ki�
 			\draw[dashflow] (t3-e) -- ++(0.6,0) |- (t5-e);
 			\node[side, rotate=180] at (18.68,-12.72) {Thời gian \& bộ nhớ đỉnh};
 	\end{tikzpicture}}
-	\caption{Sơ đồ kiến trúc luồng dữ liệu và điều phối thực thi đầu--cuối (End-to-End Data \& Execution Workflow) của kho mã nguồn \code{doan-B4-nhom09}. Toàn bộ quy trình chạy sạch không cần mạng trong $111{,}51\text{ s}$ trên CPU qua một lệnh duy nhất \code{python scripts/run\_all.py --config config.yaml}.}
+	\caption{Luồng xử lý từ cấu hình, dữ liệu và thuật toán đến bộ kết quả sau khi chạy cả ba lệnh.}
 	\label{fig:workflow}
 \end{figure}

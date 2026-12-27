@@ -4,7 +4,7 @@ Một yêu cầu cốt lõi của Phương pháp số là không gộp tổng sa
 \begin{enumerate}[leftmargin = 1.2cm, rightmargin = 1.2cm]
 	\item \textbf{Sai số tối ưu:} Khoảng cách $\|x_t^{(64)} - x_{\mathrm{ref}}\|_2$ đo ở kiểu \code{float64} tại vòng lặp chung cuối cùng, phản ánh mức độ hội tụ của thuật toán trong ngân sách $K = 2000$ bước.
 	\item \textbf{Sai lệch do biểu diễn số dấu phẩy động:} Khoảng cách $\|x_t^{(32)} - x_t^{(64)}\|_2$ giữa hai quỹ đạo chạy ở \code{float32} ($\epsilon_{\mathrm{mach}} \approx 1{,}19 \times 10^{-7}$) và \code{float64} ($\epsilon_{\mathrm{mach}} \approx 2{,}22 \times 10^{-16}$) trên cùng bài toán, cùng điểm khởi tạo $x_0$ và cùng vòng lặp.
-	\item \textbf{Sai số nghiệm đối chứng:} Phần dư $\|Ax_{\mathrm{ref}} - b\|_2$ trên Bài toán A ($\le 1{,}48 \times 10^{-13}$) và cận lồi mạnh $\|\nabla f(w_{\mathrm{ref}})\|_2/\lambda$ trên Bài toán B ($\le 1{,}23 \times 10^{-7}$), chứng minh sai số tham chiếu nhỏ hơn nhiều bậc so với ngưỡng đánh giá $\tau = 10^{-3}$.
+	\item \textbf{Sai số nghiệm đối chứng.} Ở Bài toán A, phần dư $\|Ax_{\mathrm{ref}}-b\|_2$ lớn nhất là $1{,}48\times10^{-13}$. Ở Bài toán B, tính lồi mạnh cho cận sai số tuyệt đối $\|\nabla f(w_{\mathrm{ref}})\|_2/\lambda\le 1{,}23\times10^{-7}$. Để so với ngưỡng tương đối $\tau$ trong~\eqref{eq:stop}, cần chia cận này cho $\|w_0-w_{\mathrm{ref}}\|_2$ khi khoảng cách ban đầu khác $0$.
 	\item \textbf{Biến thiên ngẫu nhiên:} Độ lệch chuẩn và khoảng tứ phân vị (IQR) của sai số và số bước trên $10$ hạt giống độc lập, kết hợp khoảng tin cậy bootstrap ở Mục~\ref{muc-7}.
 \end{enumerate}
 

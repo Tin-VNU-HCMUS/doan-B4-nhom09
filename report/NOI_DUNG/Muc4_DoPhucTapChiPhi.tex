@@ -13,7 +13,7 @@ Một so sánh công bằng giữa các thuật toán tối ưu không thể ch�
 
 \subsection{Số liệu đo thực nghiệm trên bốn kích cỡ bài toán}
 
-Để kiểm chứng các bậc lý thuyết trên máy thực, nhóm em thực hiện thí nghiệm quét kích cỡ trên bốn mức $d \in \{64, 128, 256, 512\}$ với $5$ hạt giống mỗi mức, cố định $100$ vòng lặp mỗi phép đo (có làm nóng chương trình \code{n_warmup = 1}, đo lặp \code{n_repeats = 5} với \code{time.perf_counter()} và đo bộ nhớ đỉnh riêng bằng \code{tracemalloc} trong \code{src/experiments/benchmark.py}, \code{src/analysis/memory.py} và \code{src/analysis/complexity.py}).
+Nhóm đo trên bài toán bậc hai có Hessian chéo lưu dưới dạng ma trận đặc, $\kappa=100$, với $d\in\{64,128,256,512\}$ và $5$ hạt giống mỗi mức. Mỗi lần đo dùng cố định $100$ bước, riêng GD đặt $\eta=0{,}01$. Sau một lượt làm nóng, nhóm đo thời gian $5$ lần bằng \code{time.perf_counter()} và đo riêng bộ nhớ đỉnh $3$ lần bằng \code{tracemalloc}. Với từng hạt giống, nhóm ước lượng $T_{\mathrm{upd}}=\max(0,T_{\mathrm{step}}-T_{\mathrm{grad}})$. Bảng~\ref{tab:complexity_summary} lấy trung vị từng cột qua các hạt giống nên các trung vị có thể không cộng khớp.
 
 \begin{table}[H]
 	\centering
@@ -100,20 +100,20 @@ Nhóm em hồi quy tuyến tính OLS theo mô hình $\ln y(d) = a + p \ln d + \e
 \end{table}
 
 \begin{notebox}[Giải thích chênh lệch giữa bậc lý thuyết và độ dốc đo được]
-	Bảng~\ref{tab:complexity_slopes} cho thấy một kết quả rất đáng chú ý: trong khi \textbf{độ phức tạp bộ nhớ khớp sát lý thuyết} ($M_{\mathrm{data}}$ đạt $\hat{p} = 1{,}987 \approx 2{,}0$, $M_{\mathrm{total}}$ đạt $\hat{p} = 1{,}888\text{--}1{,}935$ với $R^2 > 0{,}9996$, và $M_{\mathrm{algo}}$ đạt $\hat{p} = 0{,}783\text{--}0{,}847$ tiến sát $1{,}0$ do có hằng số khung đối tượng Python cố định $\approx 2\text{ KB}$), thì \textbf{độ dốc thời gian mỗi bước} chỉ đạt $\hat{p} = 0{,}579\text{--}0{,}607$ thay vì $2{,}0$. Nguyên nhân hoàn toàn minh bạch từ số liệu tách thành phần ở Bảng~\ref{tab:complexity_summary}:
+	Bảng~\ref{tab:complexity_slopes} cho thấy độ dốc bộ nhớ dữ liệu là $1{,}987$, tổng bộ nhớ là $1{,}888$--$1{,}935$ và bộ nhớ riêng của thuật toán là $0{,}783$--$0{,}847$. Độ dốc thời gian mỗi bước chỉ đạt $0{,}579$--$0{,}607$. Có ba điểm cần lưu ý khi diễn giải các số đo này.
 	\begin{enumerate}
-		\item \emph{Chi phí thông dịch Python và điều phối lời gọi hàm NumPy cố định ($O(1)$):} Với các vector nhỏ $d \in [64, 512]$, thời gian vòng lặp Python + kiểm tra \code{np.isfinite} + tính chuẩn dừng tốn hằng số nền $7{,}1\text{--}12{,}3\,\mu\text{s}$/bước, lớn gấp $4\text{--}6$ lần thời gian phép nhân BLAS $Ax - b$ tại $d = 64$ ($1{,}83\,\mu\text{s}$). Do đó đường cong $T(d) \approx c_0 + c_1 d + c_2 d^2$ vẫn nằm trong vùng tiền tiệm cận bị hằng số $c_0$ kéo phẳng độ dốc.
-		\item \emph{Tăng tốc BLAS/SIMD và bộ nhớ đệm L1/L2:} Ngay cả $T_{\mathrm{grad}}$ riêng lẻ cũng chỉ có độ dốc $\hat{p} = 1{,}201$ trên $[64, 512]$ vì ma trận $64 \times 64$ ($32\text{ KB}$) nằm gọn trong L1 cache, và chỉ bắt đầu bước sang chế độ $O(d^2)$ từ $d = 256 \to 512$ (tăng $2{,}85\times$ khi $d$ tăng $2\times$, tương ứng độ dốc cục bộ $\log_2(2{,}85) \approx 1{,}51$).
+		\item \emph{Chi phí ngoài phép tính gradient.} $T_{\mathrm{upd}}$ bao gồm cả điều phối lời gọi Python và NumPy, cập nhật vector, kiểm tra giá trị hữu hạn và tính chuẩn. Chi phí gọi hàm có phần cố định, còn việc duyệt vector để kiểm tra \code{np.isfinite} và tính chuẩn có chi phí $O(d)$. Ở $d=64$, các chi phí này chiếm phần lớn thời gian mỗi bước.
+		\item \emph{Phạm vi kích cỡ đo.} Độ dốc của riêng $T_{\mathrm{grad}}$ là $1{,}201$. Khi $d$ tăng từ $256$ lên $512$, thời gian tính gradient tăng khoảng $2{,}85$ lần, tương ứng độ dốc cục bộ $\log_2(2{,}85)\approx1{,}51$. Hiệu năng BLAS và bộ nhớ đệm có thể ảnh hưởng đến thời gian, nhưng thí nghiệm chưa đo riêng các yếu tố này.
 		\item \emph{Khác biệt overhead cập nhật:} Tại $d = 64$, Adam có $T_{\mathrm{upd}} = 10{,}92\,\mu\text{s}$ lớn nhất trong bốn thuật toán nên tỉ trọng gradient chỉ chiếm $14{,}4\%$ (so với $20{,}4\%$ ở SGD).
 	\end{enumerate}
 \end{notebox}
 
-Hình~\ref{fig:H3} và Hình~\ref{fig:H7} minh họa trực quan hai khía cạnh của chi phí: trên Hessian chéo $\kappa = 1000$, AdaGrad ($\eta = 1{,}0$) đạt ngưỡng nhanh nhất ($0{,}23\text{ ms}$, $22{,}8$ bước), kế đến là Adam ($1{,}50\text{ ms}$, $122{,}6$ bước), cả hai đều nhanh hơn rất nhiều so với RMSProp ($13{,}17\text{ ms}$) và GD ($15{,}81\text{ ms}$, không hội tụ).
+Hình~\ref{fig:H3} minh họa một lần khởi tạo với hạt giống $1042$. Nhóm chuẩn hóa trục thời gian của quỹ đạo sao cho mốc cuối khớp trung vị của ba lần đo không ghi lịch sử. Trên cả $10$ hạt giống (Bảng~\ref{tab:main_result}), AdaGrad và Adam đều hội tụ $10/10$ lần, trung bình lần lượt $22{,}8$ bước ($0{,}23$ ms) và $122{,}6$ bước ($1{,}50$ ms). RMSProp hội tụ $4/10$ lần và GD $0/10$ lần. Hình~\ref{fig:H7} trình bày phép đo riêng với số bước cố định khi thay đổi $d$.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{IMAGE/H3_error_vs_time.png}
-	\caption{Hình H3: Đường cong sai số tương đối theo thời gian thực tế (\code{ms}) của bốn thuật toán trên bài toán bậc hai Hessian đường chéo $\kappa = 1000$.}
+	\caption{Hình H3. Sai số tương đối theo thời gian đã hiệu chỉnh (ms) trên Hessian chéo $\kappa=1000$ với hạt giống $1042$.}
 	\label{fig:H3}
 \end{figure}
 

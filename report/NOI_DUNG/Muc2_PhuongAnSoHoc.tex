@@ -1,8 +1,8 @@
 \subsection{Cơ chế toán học của bốn phương án tối ưu}
 
-Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu bậc nhất được cài đặt trực tiếp bằng \code{NumPy} (phiên bản \code{2.5.4}) trong thư mục \code{src/optimizers/} nhằm kiểm soát chính xác kiểu dấu phẩy động (\code{float64}/\code{float32}), cách đặt hằng số $\varepsilon$ ngoài căn bậc hai, tiêu chuẩn dừng chung \eqref{eq:stop} và ghi nhận lịch sử chi tiết theo từng tọa độ. Phần nghiệm đối chứng sử dụng \code{numpy.linalg.solve} (\code{NumPy 2.5.4}) và \code{scipy.optimize.minimize(..., method="L-BFGS-B")} (\code{SciPy 1.18.1}); cấu hình đọc qua \code{PyYAML 6.0.5}, đồ thị vẽ bằng \code{Matplotlib 3.11.2} và kiểm thử chạy qua \code{pytest 9.2.0}.
+Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu bậc nhất được cài đặt trực tiếp bằng \code{NumPy} (phiên bản \code{2.5.4}) trong thư mục \code{src/optimizers/} nhằm kiểm soát chính xác kiểu dấu phẩy động (\code{float64}/\code{float32}), vị trí của $\varepsilon$ (trong căn với AdaGrad, ngoài căn với RMSProp và Adam), tiêu chuẩn dừng chung \eqref{eq:stop} và ghi nhận lịch sử chi tiết theo từng tọa độ. Phần nghiệm đối chứng sử dụng \code{numpy.linalg.solve} (\code{NumPy 2.5.4}) và \code{scipy.optimize.minimize(..., method="L-BFGS-B")} (\code{SciPy 1.18.1}); cấu hình đọc qua \code{PyYAML 6.0.5}, đồ thị vẽ bằng \code{Matplotlib 3.11.2} và kiểm thử chạy qua \code{pytest 9.2.0}.
 
-\vspace{2  cm}
+\newpage
 
 
 \begin{enumerate}[leftmargin=1.4em, itemsep=8pt]
@@ -29,12 +29,12 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 	\par\medskip
 	
 
-	Với bài toán bậc hai $A \succ 0$, điều kiện ổn định của GD là $0 < \eta < 2/\lambda_{\max}(A)$. Khi chọn bước học cố định tối ưu theo độ cong $\eta^\star = \frac{2}{\lambda_{\max}(A) + \lambda_{\min}(A)}$ (được nhóm em kích hoạt qua \code{full_batch_lr: curvature} trong \code{config.yaml} cho bài toán bậc hai toàn lô), sai số chuẩn Euclid co theo hệ số:
+	Trong thí nghiệm chính, \code{full_batch_lr: curvature} chọn bước học GD toàn lô theo dạng bài toán. Với hồi quy logistic có điều chuẩn $\ell_2$, nhóm dùng $\eta=1/L$, trong đó $L=\|X\|_2^2/(4n)+\lambda$ là cận trên của chuẩn phổ Hessian. Với bài toán bậc hai $A\succ 0$, GD ổn định khi $0<\eta<2/\lambda_{\max}(A)$. Bước cố định $\eta^\star=2/(\lambda_{\max}(A)+\lambda_{\min}(A))$ tối thiểu hóa hệ số co trong trường hợp xấu nhất, cho ta
 	\begin{equation}\label{eq:gd_q}
 		q = \frac{\kappa(A) - 1}{\kappa(A) + 1}, \qquad \|x_t - x^\star\|_2 \le q^t \|x_0 - x^\star\|_2.
 	\end{equation}
-    Với hồi quy logistic có điều chuẩn $\ell_2$, nhóm dùng $\eta=1/L$, trong đó $L=\|X\|_2^2/(4n)+\lambda$ là cận trên của chuẩn phổ Hessian.
-	Do sử dụng bước học vô hướng chung, GD \textbf{bất biến hoàn toàn dưới phép xoay trực giao} $Q^\top A Q$, nhưng số vòng lặp tăng tuyến tính theo $\kappa(A)$ khi số điều kiện lớn. Trên ca nghịch tổng hữu hạn~\eqref{eq:sgd_ce} ($\kappa = 1$, $\eta = 1{,}0$), mỗi bước SGD thỏa $\|x_t - x^\star\|_2 = |1 - c_{i_t}|\|x_{t-1} - x^\star\|_2 = 0{,}1\|x_{t-1} - x^\star\|_2$.
+
+	Khi xoay đồng thời bài toán, nghiệm và điểm khởi tạo bằng cùng một phép biến đổi trực giao, quỹ đạo GD xoay theo và chuẩn sai số được bảo toàn trong số học chính xác. Trên ca nghịch tổng hữu hạn~\eqref{eq:sgd_ce} ($\kappa=1$, $\eta=1$), mỗi bước SGD thỏa $\|x_t-x^\star\|_2=|1-c_{i_t}|\|x_{t-1}-x^\star\|_2=0{,}1\|x_{t-1}-x^\star\|_2$.
 	
 	\item \textbf{AdaGrad --- \code{src/optimizers/adagrad.py}:}
 	Thay vì dùng chung một bước học cố định cho mọi chiều, AdaGrad điều chỉnh bước học thích nghi theo từng tọa độ bằng cách tích lũy tổng bình phương các gradient đã quan sát từ đầu quá trình và chia gradient hiện tại cho căn bậc hai của đại lượng tích lũy này (mọi phép toán vector thực hiện theo từng tọa độ).
@@ -85,7 +85,7 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 	\par\medskip
 	
 	
-	Nhóm em sử dụng $\eta = 0{,}01$ (hiệu chỉnh trên tập hạt giống tách rời \code{10042..10044}), $\rho = 0{,}9$ và $\varepsilon = 10^{-8}$ đặt ngoài căn bậc hai. Cơ chế quên hàm mũ giúp bước học hiệu dụng phản ứng linh hoạt với độ lớn cục bộ của gradient, nhưng do không có mô-men bậc nhất và không có hiệu chỉnh độ chệch ở các bước đầu, RMSProp dễ dao động nhẹ quanh nghiệm khi bước học không đủ nhỏ.
+	Nhóm em sử dụng $\eta = 0{,}01$ (hiệu chỉnh trên $10$ cấu hình toàn lô với ba hạt giống riêng \code{10042..10044}), $\rho = 0{,}9$ và $\varepsilon = 10^{-8}$ đặt ngoài căn bậc hai. Cơ chế quên hàm mũ giúp bước học hiệu dụng phản ứng linh hoạt với độ lớn cục bộ của gradient, nhưng do không có mô-men bậc nhất và không có hiệu chỉnh độ chệch ở các bước đầu, RMSProp dễ dao động nhẹ quanh nghiệm khi bước học không đủ nhỏ.
 	
 	\item \textbf{Adam --- \code{src/optimizers/adam.py}:}
 	Có thể xem Adam là sự kết hợp giữa ý tưởng \term{đà} (Momentum --- trung bình trượt hàm mũ của gradient, tức mô-men bậc nhất $m_t$) và ý tưởng \term{bước học thích nghi} của RMSProp (trung bình trượt hàm mũ của bình phương gradient, tức mô-men bậc hai $v_t$), đi kèm bước \term{hiệu chỉnh độ chệch} (bias correction) nhằm khử sai lệch về $0$ của $m_t, v_t$ ở các vòng lặp đầu tiên.
@@ -114,7 +114,7 @@ Trong đồ án cuối kỳ của nhóm em, cả bốn thuật toán tối ưu b
 	\end{algorithm}
 	\end{minipage}
 	\par\medskip
-	Trong đồ án này, nhóm em chọn $\eta = 0{,}3$ từ lưới hiệu chỉnh $\{10^{-4}, 10^{-3}, 10^{-2}, 0{,}1, 0{,}3\}$ trên ba hạt giống riêng. Cả 21 lượt chạy đều hội tụ, trung bình $122{,}5$ bước (xem \code{adam_calibration.csv}). Về mặt cơ chế số học, mẫu số $\sqrt{\hat{v}_{t,i}} + \varepsilon$ biến Adam thành một \textbf{bộ tiền điều kiện đường chéo xấp xỉ}: nếu gradient tại trục $i$ có độ lớn ổn định $|g_{t,i}|$, thì $\sqrt{\hat{v}_{t,i}} \approx |g_{t,i}|$, nên độ lớn bước cập nhật $|\Delta x_{t,i}| \approx \eta$ gần như bất biến với tỉ lệ độ cong $\lambda_i$ dọc trục. Chính cơ chế này tạo nên hai mặt đối lập của Adam:
+	Trong đồ án này, nhóm em chọn $\eta = 0{,}3$ từ lưới hiệu chỉnh $\{10^{-4}, 10^{-3}, 10^{-2}, 0{,}1, 0{,}3\}$ trên $7$ cấu hình (ba Hessian chéo, hai bài toán logistic và hai bài toán gradient nhỏ) với các hạt giống \code{10042..10044}. Ở bước học đã chọn, cả $21$ lượt chạy đều hội tụ, trung bình $122{,}5$ bước (xem \code{adam_calibration.csv}). Về mặt cơ chế số học, mẫu số $\sqrt{\hat{v}_{t,i}} + \varepsilon$ biến Adam thành một \textbf{bộ tiền điều kiện đường chéo xấp xỉ}: nếu gradient tại trục $i$ có độ lớn ổn định $|g_{t,i}|$, thì $\sqrt{\hat{v}_{t,i}} \approx |g_{t,i}|$, nên độ lớn bước cập nhật $|\Delta x_{t,i}| \approx \eta$ gần như bất biến với tỉ lệ độ cong $\lambda_i$ dọc trục. Chính cơ chế này tạo nên hai mặt đối lập của Adam:
 	\begin{itemize}
 		\item \emph{Điểm mạnh:} Khử hiệu quả chênh lệch $\kappa(A)$ lớn khi Hessian gần đường chéo và khuếch đại bước đi trên các trục có độ cong nhỏ.
 		\item \emph{Điểm yếu:} (i) Không bất biến dưới phép xoay trực giao khi $r_{\mathrm{off}} > 0$ do chỉ chuẩn hóa theo từng trục tọa độ tiêu chuẩn; (ii) khi $\sqrt{\hat{v}_{t,i}} \ll \varepsilon$ ($R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon \ll 1$), bước cập nhật suy biến về $\Delta x_{t,i} \approx -(\eta/\varepsilon)\hat{m}_{t,i}$; và (iii) trên bài toán đẳng hướng với khởi tạo lệch thang lớn, việc chuẩn hóa độ lớn bước về cỡ $\eta$ làm Adam di chuyển chậm hơn rất nhiều so với bước tỉ lệ trực tiếp theo gradient của SGD.
