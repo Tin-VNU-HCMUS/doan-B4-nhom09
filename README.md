@@ -40,11 +40,7 @@ Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là bi�
 
 ### Phạm vi & Kiểm soát thí nghiệm
 
-- Trong cùng một cấu hình so sánh, cả bốn thuật toán dùng chung dữ liệu, điểm khởi tạo $x_0$, kiểu dữ liệu (`float64` làm chuẩn chính và `float32` để đối chiếu sai lệch độ chính xác số), ngân sách vòng lặp ($K = 2000$) và tiêu chuẩn dừng chung theo sai số tương đối so với nghiệm đối chứng:
-
-  ```math
-  e_t = \frac{\lVert x_t - x_{\mathrm{ref}} \rVert_2}{\lVert x_0 - x_{\mathrm{ref}} \rVert_2} \le \tau = 10^{-3}
-  ```
+- Trong cùng một cấu hình so sánh, cả bốn thuật toán dùng chung dữ liệu, điểm khởi tạo $x_0$, kiểu dữ liệu (`float64` làm chuẩn chính và `float32` để đối chiếu sai lệch độ chính xác số), ngân sách vòng lặp ($K = 2000$) và tiêu chuẩn dừng chung theo sai số tương đối $`e_t = \lVert x_t - x_{\mathrm{ref}} \rVert_2 / \lVert x_0 - x_{\mathrm{ref}} \rVert_2 \le \tau = 10^{-3}`$.
 - Trên 10 cấu hình thuộc ba họ bài toán A, B, C, cả bốn thuật toán chạy ở chế độ **toàn bộ gradient (`full_batch`)**; riêng trên **Thí nghiệm nghịch 2 (`sgd_ce_d64`)**, cả bốn thuật toán chạy ở chế độ **ngẫu nhiên (`stochastic`)** dùng chung cùng một chuỗi chỉ số lô `batch_indices`.
 - Không thay đổi mô hình hay dữ liệu để tối ưu chất lượng học máy; mọi con số báo cáo đều truy ngược trực tiếp từ thư mục `results/`.
 
