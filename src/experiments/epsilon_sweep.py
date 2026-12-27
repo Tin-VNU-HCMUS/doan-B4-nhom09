@@ -1,4 +1,10 @@
-"""So sánh epsilon trên cùng bài toán, điểm khởi tạo và ngân sách."""
+"""Hieu chinh buoc hoc RMSProp va khao sat do nhay voi epsilon (H5).
+
+Muc tieu:
+- Xep hang cac gia tri lr tren tap hat giong tach roi voi thi nghiem chinh.
+- So sanh RMSProp va Adam tren bai toan gradient nho khi thay doi epsilon.
+- Giu nguyen diem khoi tao va ngan sach lap cho moi cap (config_id, seed).
+"""
 
 from copy import deepcopy
 
@@ -8,6 +14,14 @@ from src.optimizers.rmsprop import optimize as rmsprop
 
 
 def calibrate_rmsprop(cases, config, initial_point):
+    """Hieu chinh lr cua RMSProp tren cac bai toan dung gradient day du.
+
+    Tra ve ket qua tung lan chay va bang xep hang theo so buoc trung binh
+    (lan khong hoi tu tinh la max_iter). Neu bang nhau, uu tien trung vi
+    sai so tuong doi nho hon, sau do den lr nho hon. Khi tinh trung vi,
+    quy uoc sai so bang duong vo cung neu trang thai la 'numerical_error'.
+    Bao loi neu tap hat giong hieu chinh rong hoac trung voi thi nghiem chinh.
+    """
     settings = config["rmsprop_calibration"]
     first_seed = config["seed"] + settings["seed_offset"]
     seeds = range(first_seed, first_seed + settings["num_seeds"])
@@ -50,6 +64,11 @@ def calibrate_rmsprop(cases, config, initial_point):
 
 
 def sweep_epsilon(cases, optimizers, config, initial_point):
+    """Quet cac gia tri epsilon trong config.yaml cho RMSProp va Adam.
+
+    Giu nguyen lr cua tung thuat toan. Moi dong ket qua ung voi mot bo
+    (config_id, phuong_an, epsilon, seed) de tong hop va ve hinh H5.
+    """
     cfg = deepcopy(config)
     cfg["record_history"] = False
     results = []

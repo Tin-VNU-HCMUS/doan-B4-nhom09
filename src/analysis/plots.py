@@ -1,9 +1,20 @@
-"""Hình H5, H6 và H8 được dựng trực tiếp từ các bảng kết quả."""
+"""Ve cac hinh phan tich tu bang ket qua thi nghiem.
+
+- H5: Do nhay cua RMSProp va Adam voi epsilon.
+- H6: Gradient nho va buoc cap nhat thuc te theo nhom toa do.
+- H8: Khoang tin cay bootstrap ghep cap cho Adam va SGD.
+- Hinh bo sung: Khoang tin cay cho RMSProp va AdaGrad.
+"""
 
 import numpy as np
 
 
 def plot_epsilon(plt, summary, figures_dir):
+    """Ve H5 theo epsilon cho tung cau hinh va thuat toan.
+
+    Ba do thi lan luot la trung vi sai so tuong doi, ti le hoi tu va
+    so buoc co chan trung binh. Chi khi ve tren truc log, chan duoi sai so o muc 1e-16.
+    """
     groups = sorted({(row["config_id"], row["phuong_an"]) for row in summary})
     figure, axes = plt.subplots(1, 3, figsize=(14, 4), layout="constrained")
     for case_id, name in groups:
@@ -30,6 +41,13 @@ def plot_epsilon(plt, summary, figures_dir):
 
 
 def plot_diagnostics(plt, rows, figures_dir):
+    """Ve H6 bang trung vi theo nhom toa do co do cong 1 va delta.
+
+    Tai moi vong duoc ghi, lay trung vi tren cac toa do trong tung nhom
+    cho do lon gradient, buoc thuc te, sai so sau cap nhat va ti so
+    sqrt(second_moment) / epsilon. Duong ngang o cot cuoi danh dau ti so 1.
+    Khi ve tren truc log, chan duoi cac trung vi o muc 1e-20.
+    """
     cases = sorted({(row["config_id"], row["phuong_an"]) for row in rows})
     figure, axes = plt.subplots(len(cases), 4, figsize=(14, 3 * len(cases)), squeeze=False, layout="constrained")
     metrics = {
@@ -58,6 +76,11 @@ def plot_diagnostics(plt, rows, figures_dir):
 
 
 def plot_intervals(plt, rows, target):
+    """Ve chenh lech trung binh so buoc co chan (first - second) va khoang tin cay.
+
+    Chi ve cac dong co status = 'ok'. Bo qua viec ghi hinh neu khong co
+    khoang tin cay hop le.
+    """
     valid = [row for row in rows if row["status"] == "ok"]
     if not valid:
         return

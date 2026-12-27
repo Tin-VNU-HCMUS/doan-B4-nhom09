@@ -1,4 +1,11 @@
-"""Thống kê mô tả và khoảng tin cậy phân vị cho chênh lệch ghép cặp."""
+"""Thong ke mo ta va uoc luong khoang tin cay bootstrap ghep cap.
+
+Nguyen tac:
+- Ghep hai phuong an theo cung config_id va seed.
+- Tinh du ngan sach buoc lap cho moi lan chay khong hoi tu.
+- Lay so buoc co chan cua phuong an thu nhat tru di phuong an thu hai.
+  Chenh lech am nghia la phuong an thu nhat co so buoc co chan nho hon.
+"""
 
 from collections import defaultdict
 
@@ -6,6 +13,12 @@ import numpy as np
 
 
 def percentile_ci(differences, n_resamples, confidence, rng):
+    """Tinh khoang tin cay hai phia cho trung binh chenh lech ghep cap.
+
+    Lay mau lai co hoan lai tu it nhat hai chenh lech huu han, giu nguyen
+    co mau. Voi alpha = 1 - confidence, tra ve hai phan vi alpha/2 va
+    1 - alpha/2 cua n_resamples gia tri trung binh bootstrap.
+    """
     differences = np.asarray(differences, dtype=float)
     if differences.ndim != 1 or differences.size < 2 or not np.all(np.isfinite(differences)):
         raise ValueError("Provide at least two finite paired differences.")
@@ -18,13 +31,23 @@ def percentile_ci(differences, n_resamples, confidence, rng):
 
 
 def capped_steps(row, budget):
+    """Tinh min(so_vong_lap, budget) neu hoi tu, nguoc lai tinh du budget."""
     if row["trang_thai"] == "converged":
         return min(int(row["so_vong_lap"]), budget)
     return budget
 
 
 def paired_intervals(rows, first, second, budget, n_resamples, confidence, seed):
-    """Ghép đúng config_id và seed. Báo các cặp thiếu ngay trong bảng."""
+    """So sanh so buoc co chan cua hai phuong an theo tung cau hinh.
+
+    Tinh mean_diff la trung binh cac hieu (first - second) va tinh ti le
+    hoi tu tren cac cap ghep duoc. De trong ca ba gia tri neu khong co cap.
+    Chi tinh khoang tin cay khi hai tap seed trung nhau va co it nhat 5 cap.
+    Neu hai tap seed khac nhau, ghi 'missing_pairs'. Neu hai tap trung nhau
+    nhung co duoi 5 cap, ghi 'insufficient_pairs'. Ca hai truong hop deu
+    de trong ci_low va ci_high.
+    Bao loi neu trung ket qua cua cung phuong an, cau hinh va seed.
+    """
     cases = defaultdict(lambda: {first: {}, second: {}})
     for row in rows:
         name = row["phuong_an"]
@@ -69,6 +92,12 @@ def paired_intervals(rows, first, second, budget, n_resamples, confidence, seed)
 
 
 def descriptive_summary(rows, budget):
+    """Tong hop ti le hoi tu va thong ke theo (config_id, phuong_an, epsilon).
+
+    Tinh so mau, trung binh, do lech chuan mau, trung vi va khoang tu phan vi
+    cho sai so tuong doi, so buoc co chan va thoi gian chay. Rieng sai so
+    chi dung gia tri huu han tu cac lan chay khong gap 'numerical_error'.
+    """
     groups = defaultdict(list)
     for row in rows:
         groups[row["config_id"], row["phuong_an"], row["epsilon"]].append(row)
@@ -102,7 +131,11 @@ def descriptive_summary(rows, budget):
 
 
 def coverage_simulation(sample_sizes, trials, n_resamples, confidence, seed):
-    """Kiểm tra độ phủ trên mô hình cặp chuẩn với chênh lệch kỳ vọng bằng 1."""
+    """Kiem tra do phu bootstrap tren cac cap bien chuan co ky vong hieu bang 1.
+
+    Voi moi co mau, lap lai trials lan va tinh ti le khoang chua gia tri 1,
+    sai so chuan Monte Carlo cua ti le nay va do rong trung binh cua khoang.
+    """
     rng = np.random.default_rng(seed)
     true_difference = 1.0
     output = []

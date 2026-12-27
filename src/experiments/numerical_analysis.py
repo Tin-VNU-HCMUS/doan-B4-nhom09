@@ -1,4 +1,11 @@
-"""Sinh bảng và hình cho phần sai số và bất định của đồ án."""
+"""Tong hop ket qua thi nghiem va phan tich sai so, do bat dinh.
+
+Muc tieu:
+- So sanh hai kieu so tai cung vong lap de lap bang sai so (B4).
+- Khao sat do nhay voi epsilon (H5) va gradient nho theo toa do (H6).
+- Uoc luong khoang tin cay cho trung binh chenh lech so buoc co chan
+  giua Adam va SGD (H8), Adam va GD, RMSProp va AdaGrad.
+"""
 
 import numpy as np
 
@@ -10,14 +17,19 @@ from src.experiments.epsilon_sweep import sweep_epsilon
 
 
 def case_config(case, config):
-    """Select a stable full-gradient GD step from the curvature."""
+    """Chon buoc hoc GD theo do cong khi full_batch_lr la 'curvature'.
+
+    Bai toan bac hai dung lr = 2 / (lambda_min + lambda_max).
+    Hoi quy logistic dung lr = 1 / (||X||_2^2 / (4n) + l2_reg).
+    Giu nguyen cau hinh goc neu dung SGD theo lo hoac khong chon 'curvature'.
+    """
     params = config["optimizers"]
     sgd = params.get("sgd", {})
     if sgd.get("full_batch_lr") != "curvature" or case.get("is_stochastic_ce"):
         return config
     problem = case["problem"]
     if "X" in problem:
-        # L2 logistic global Hessian upper bound.
+        # Can tren cua chuan Hessian cho ham logistic truoc khi cong l2_reg.
         bound = np.linalg.norm(problem["X"], ord=2) ** 2 / (4 * problem["n_samples"])
         lr = 1 / (bound + problem["l2_reg"])
     else:
@@ -26,6 +38,12 @@ def case_config(case, config):
 
 
 def precision_experiment(cases, references, optimizers, config, make_run):
+    """Chay dtype_main va dtype_compare voi cung x0 va day chi so lo.
+
+    Tra ve ba bang: sai so (B4), chan doan theo toa do va thong ke chuoi
+    gradient nho. Hai bang sau chi dung quy dao dtype_main cua Adam va
+    RMSProp o hat giong dau tien tren cac bai toan co small_idx.
+    """
     base_seed = config["seed"] + 1000
     errors, diagnostics, streaks = [], [], []
     for case in cases:
@@ -64,7 +82,15 @@ def precision_experiment(cases, references, optimizers, config, make_run):
 
 
 def run_analysis(cases, reference_rows, optimizers, config, rows, initial_point, make_run, tables_dir, figures_dir, write_csv, logs):
+    """Ghi cac bang CSV va ve H5, H6, H8 cung hinh so sanh RMSProp va AdaGrad.
+
+    Tach cac dong gradient_mode = 'stochastic' de so sanh Adam voi SGD.
+    Voi gradient day du, doi nhan 'sgd' thanh 'gd' khi so sanh voi Adam
+    va ghi rieng ket qua vao bootstrap_adam_gd.csv.
+    Ghi thong bao vao logs va bo qua buoc ve hinh neu thieu Matplotlib.
+    """
     def save(name, data):
+        """Ghi bang CSV va them so dong vao nhat ky neu bang co du lieu."""
         if data:
             write_csv(tables_dir / f"{name}.csv", list(data[0]), data)
             logs.append(f"[OK] {name}.csv ({len(data)} rows).")

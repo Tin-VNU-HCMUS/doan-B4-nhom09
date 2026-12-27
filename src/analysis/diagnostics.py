@@ -1,9 +1,23 @@
-"""Ghép gradient trước cập nhật với bước và sai số sau cập nhật."""
+"""Chan doan gradient nho va anh huong cua epsilon theo tung toa do (H6).
+
+Tai buoc t, ghep gradient tai x_{t-1} voi do dich chuyen |x_t - x_{t-1}|
+va sai so |x_t - x_ref|. Truong second_moment luu v_t cua RMSProp hoac
+v_hat_t da hieu chinh do chech cua Adam.
+"""
 
 import numpy as np
 
 
 def coordinate_diagnostics(history, problem, epsilon, threshold):
+    """Lap bang chan doan va bang thong ke chuoi gradient nho theo toa do.
+
+    Bang chan doan lay 5 buoc dau, moi buoc thu 10 va buoc cuoi cua lich su.
+    Bang thong ke dung tat ca cac buoc, tinh rieng cho tung toa do i:
+    - longest_small_gradient_run: so buoc lien tiep dai nhat co |g_t[i]| <= threshold.
+    - epsilon_dominant_fraction: ti le buoc co sqrt(second_moment_t[i]) < epsilon.
+    Hai tieu chi nay co the cho ket qua khac nhau tren cung mot toa do.
+    Tra ve hai danh sach rong neu chua co buoc cap nhat.
+    """
     iterations = np.asarray(history["iter"][1:])
     if not iterations.size:
         return [], []

@@ -1,4 +1,12 @@
-"""RMSProp với epsilon ngoài căn, theo quy ước của kế hoạch đồ án."""
+"""Cai dat thuat toan toi uu RMSProp (khong hieu chinh do chech, epsilon ngoai can).
+
+Cong thuc cap nhat tai buoc t >= 1, voi v_0 = 0:
+    g_t = gradient tai x_{t-1} tren toan bo du lieu hoac lo dang xet
+    v_t = rho * v_{t-1} + (1 - rho) * (g_t * g_t)
+    x_t = x_{t-1} - lr * g_t / (sqrt(v_t) + eps)
+
+Phep nhan, chia va lay can duoc thuc hien theo tung toa do.
+"""
 
 import time
 
@@ -6,7 +14,25 @@ import numpy as np
 
 
 def toi_uu(objective, x0, config, seed=None, batch_indices=None):
-    """Tối ưu với gradient đầy đủ hoặc chuỗi chỉ số lô do runner cung cấp."""
+    """Chay RMSProp den khi hoi tu, phan ky, gap loi so hoc hoac het so buoc.
+
+    Tham so:
+        objective: dict chua it nhat 'x_ref' va 'grad' (va 'grad_batch' neu dung lo).
+        x0: vector khoi tao 1 chieu.
+        config: cau hinh chung va cac tham so lr, rho, eps trong optimizers.rmsprop.
+        seed: giu de dong bo giao dien, ham khong tu sinh so ngau nhien.
+        batch_indices: day chi so cac lo, lap lai theo thu tu neu het day.
+            Neu la None, moi buoc dung gradient tren toan bo du lieu.
+
+    Tra ve:
+        dict chua x, n_iter, status, rel_err, elapsed_s, final_grad_norm,
+        dtype, optimizer va history. Voi x0 da ep sang kieu so dang dung,
+        rel_err = ||x - x_ref||_2 / ||x0 - x_ref||_2. Neu mau so bang 0,
+        ham dung ngay voi rel_err = 0. Khi gap loi so hoc, x va rel_err
+        giu gia tri cua buoc hop le gan nhat, final_grad_norm la NaN.
+        history la None neu tat record_history.
+    """
+    # 1. Kiem tra dau vao
     dtype = np.dtype(config.get("dtype", config.get("dtype_main", "float64")))
     if dtype not in (np.dtype("float32"), np.dtype("float64")):
         raise ValueError("RMSProp requires float32 or float64.")
@@ -20,6 +46,7 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(x_ref)):
         raise ValueError("x0 and x_ref must be finite.")
 
+    # 2. Doc tham so RMSProp tu config
     params = config["optimizers"]["rmsprop"]
     if any(params.get(key) is None for key in ("lr", "eps", "rho")):
         raise ValueError("RMSProp requires lr, eps and rho.")
@@ -40,6 +67,7 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
     if batch_indices is not None and ("grad_batch" not in objective or len(batch_indices) == 0):
         raise ValueError("batch_indices requires grad_batch and at least one batch.")
 
+    # 3. Khoi tao trang thai va bat dau do thoi gian
     start = time.perf_counter()
     initial_distance = np.linalg.norm(x.astype(np.float64) - x_ref)
     rel_err = 0.0 if initial_distance == 0 else 1.0
@@ -53,6 +81,7 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
             "grad": [], "step": [], "eff_lr": [], "second_moment": [],
         }
 
+    # 4. Vong lap cap nhat RMSProp
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         steps = range(1, max_iter + 1) if status != "converged" else ()
         for iteration in steps:
@@ -64,7 +93,11 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
             grad = np.asarray(grad, dtype=dtype)
             if grad.shape != x.shape:
                 raise ValueError("gradient shape must match x.")
+
+            # Cap nhat mo-men bac hai v_t bang trung binh truot ham mu cua g_t^2
             second_moment = rho * second_moment + weight * np.square(grad)
+
+            # Tinh buoc hoc hieu dung theo tung toa do va cap nhat x
             eff_lr = lr / (np.sqrt(second_moment) + eps)
             step = eff_lr * grad
             candidate = x - step
@@ -92,6 +125,8 @@ def toi_uu(objective, x0, config, seed=None, batch_indices=None):
                 break
 
     elapsed = time.perf_counter() - start
+
+    # Tinh chuan gradient day du tai x cuoi, ngoai khoang do thoi gian
     final_grad_norm = float("nan")
     if status != "numerical_error":
         final_grad = np.asarray(objective["grad"](x), dtype=np.float64)

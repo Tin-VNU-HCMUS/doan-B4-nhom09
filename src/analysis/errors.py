@@ -1,9 +1,19 @@
-"""Đo sai số tối ưu và độ lệch giữa hai quỹ đạo tại cùng vòng lặp."""
+"""Phan tich sai so toi uu va do lech giua hai quy dao (B4)."""
 
 import numpy as np
 
 
 def compare_precision(history_main, history_compare, reference):
+    """So sanh hai quy dao tai cac vong lap chung bang chuan Euclid.
+
+    Moi lich su can co chi so 'iter' khong trung lap. Ghep theo gia tri
+    'iter' va tinh hai khoang cach tuyet doi tai vong chung cuoi cung t:
+        optimization_error = ||x_main(t) - x_ref||_2
+        precision_drift    = ||x_compare(t) - x_main(t)||_2
+
+    Tra ve chi so t, hai dai luong tren, do lech tai vong chung dau tien
+    va do lech lon nhat tren cac vong chung. Bao loi neu khong co vong chung.
+    """
     main_time = np.asarray(history_main["iter"])
     compare_time = np.asarray(history_compare["iter"])
     iterations, main_indices, compare_indices = np.intersect1d(
