@@ -20,7 +20,7 @@
   Khoa Toán - Tin học, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM · Nhóm 09 · Đề tài B4 (Hướng B - Thuật toán tối ưu hàm mất mát)
 </p>
 
-Trong đề tài này, nhóm khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ tham số và hạt giống ngẫu nhiên được quản lý tập trung qua tệp `config.yaml`, tách bạch dữ liệu, mã nguồn tính toán, kiểm thử và kết quả, đồng thời có thể tái lập toàn bộ thư mục `ressults/` bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
+Trong đề tài này, nhóm khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ tham số và hạt giống ngẫu nhiên được quản lý tập trung qua tệp `config.yaml`, tách bạch dữ liệu, mã nguồn tính toán, kiểm thử và kết quả, đồng thời có thể tái lập toàn bộ thư mục `results/` bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
 
 Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là biến cố định**, còn **biến độc lập là lựa chọn thuật toán tối ưu và tham số số học** (như hằng số $\varepsilon$, kiểu dữ liệu `float64`/`float32`). Kết quả chính của đồ án là quan hệ giữa lựa chọn số học ấy với ba đại lượng đo được: **sai số**, **chi phí tính toán** (số vòng lặp, thời gian thực tế, bộ nhớ đỉnh, độ dốc log-log) và **tính ổn định** qua nhiều hạt giống.
 
