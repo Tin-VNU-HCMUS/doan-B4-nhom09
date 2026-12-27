@@ -20,14 +20,14 @@
   Khoa Toán - Tin học, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM · Nhóm 09 · Đề tài B4 (Hướng B - Thuật toán tối ưu hàm mất mát)
 </p>
 
-Trong đề tài này, nhóm khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ tham số và hạt giống ngẫu nhiên được quản lý tập trung qua tệp `config.yaml`, tách bạch dữ liệu, mã nguồn tính toán, kiểm thử và kết quả, đồng thời có thể tái lập toàn bộ thư mục `ressults/` bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
+Trong đề tài này, nhóm khảo sát hiệu quả số học của thuật toán tối ưu **Adam** trong tương quan đối chiếu với **SGD (và GD)**, **AdaGrad** và **RMSProp** trên ba họ bài toán có đặc tính số học điều khiển được cùng hai thí nghiệm nghịch. Toàn bộ tham số và hạt giống ngẫu nhiên được quản lý tập trung qua tệp `config.yaml`, tách bạch dữ liệu, mã nguồn tính toán, kiểm thử và kết quả, đồng thời có thể tái lập toàn bộ thư mục `results/` bằng một lệnh duy nhất `python scripts/run_all.py --config config.yaml`.
 
 Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là biến cố định**, còn **biến độc lập là lựa chọn thuật toán tối ưu và tham số số học** (như hằng số $\varepsilon$, kiểu dữ liệu `float64`/`float32`). Kết quả chính của đồ án là quan hệ giữa lựa chọn số học ấy với ba đại lượng đo được: **sai số**, **chi phí tính toán** (số vòng lặp, thời gian thực tế, bộ nhớ đỉnh, độ dốc log-log) và **tính ổn định** qua nhiều hạt giống.
 
 ## Cau hoi nghien cuu
 
 > **Câu hỏi trung tâm:**
-> *Cơ chế điều chỉnh bước học theo từng tọa độ của Adam mang lại lợi thế trong những điều kiện số học nào (số điều kiện, độ thưa, gradient nhỏ kéo dài), gặp bất lợi ở đâu so với SGD (phép xoay hệ tọa độ, bài toán đẳng hướng), chi phí thời gian–bộ nhớ tăng theo kích cỡ bài toán ra sao, và hằng số $\varepsilon$ ảnh hưởng như thế nào đến độ chính xác và tính ổn định?*
+> *Cơ chế điều chỉnh bước học theo từng tọa độ của Adam mang lại lợi thế trong những điều kiện số học nào (số điều kiện, độ thưa, gradient nhỏ kéo dài), gặp bất lợi ở đâu so với SGD (phép xoay hệ tọa độ, bài toán đẳng hướng), chi phí thời gian–bộ nhớ tăng theo kích cỡ bài toán ra sao, và hằng số* $\varepsilon$ *ảnh hưởng như thế nào đến độ chính xác và tính ổn định?*
 
 ### Câu hỏi cụ thể
 
@@ -41,7 +41,10 @@ Theo nguyên tắc nền của học phần, **mô hình và dữ liệu là bi�
 ### Phạm vi & Kiểm soát thí nghiệm
 
 - Trong cùng một cấu hình so sánh, cả bốn thuật toán dùng chung dữ liệu, điểm khởi tạo $x_0$, kiểu dữ liệu (`float64` làm chuẩn chính và `float32` để đối chiếu sai lệch độ chính xác số), ngân sách vòng lặp ($K = 2000$) và tiêu chuẩn dừng chung theo sai số tương đối so với nghiệm đối chứng:
-  $$e_t = \frac{\|x_t - x_{\mathrm{ref}}\|_2}{\|x_0 - x_{\mathrm{ref}}\|_2} \le \tau = 10^{-3}.$$
+
+  ```math
+  e_t = \frac{\lVert x_t - x_{\mathrm{ref}} \rVert_2}{\lVert x_0 - x_{\mathrm{ref}} \rVert_2} \le \tau = 10^{-3}
+  ```
 - Trên 10 cấu hình thuộc ba họ bài toán A, B, C, cả bốn thuật toán chạy ở chế độ **toàn bộ gradient (`full_batch`)**; riêng trên **Thí nghiệm nghịch 2 (`sgd_ce_d64`)**, cả bốn thuật toán chạy ở chế độ **ngẫu nhiên (`stochastic`)** dùng chung cùng một chuỗi chỉ số lô `batch_indices`.
 - Không thay đổi mô hình hay dữ liệu để tối ưu chất lượng học máy; mọi con số báo cáo đều truy ngược trực tiếp từ thư mục `results/`.
 
@@ -62,10 +65,10 @@ Dữ liệu đầu vào được sinh tổng hợp có kiểm soát bằng hạt
 
 | Họ bài toán | Mô tả toán học | Đặc tính số học đo được | Nghiệm đối chứng |
 |---|---|---|---|
-| **Bài toán A** (`quadratic.py`) | $f(x) = \frac{1}{2}x^\top A x - b^\top x$, $A = Q^\top D Q \succ 0$ | Số điều kiện $\kappa(A) \in \{1, 10^2, 10^3\}$; độ lệch đường chéo $r_{\mathrm{off}} = \|A - \mathrm{diag}(A)\|_F / \|A\|_F$ theo góc xoay Givens $\theta \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ\}$ | Giải trực tiếp $Ax^\star = b$ bằng `numpy.linalg.solve` (`float64`), kiểm tra phần dư $\|Ax_{\mathrm{ref}} - b\|_2$ |
-| **Bài toán B** (`logistic.py`) | $f(w) = \frac{1}{n}\sum_{i=1}^n \log(1 + e^{-y_i x_i^\top w}) + \frac{\lambda}{2}\|w\|_2^2$ | Độ thưa mục tiêu $80\%, 95\%$ (đo trực tiếp tỉ lệ phần tử bằng $0$) với $n = 1000, d = 64, \lambda = 0.01$ | Tối ưu bằng `scipy.optimize.minimize(..., method="L-BFGS-B")` (`float64`, `gtol=1e-12`), kiểm chứng cận lồi mạnh $\|w_{\mathrm{ref}} - w^\star\|_2 \le \|\nabla f(w_{\mathrm{ref}})\|_2 / \lambda$ |
-| **Bài toán C** (`tiny_gradient.py`) | $f(x) = \frac{1}{2}\sum_{i=1}^d a_i (x_i - x_i^\star)^2$, $a_i \in \{1, \delta\}$ | Độ cong nhỏ $\delta \in \{10^{-6}, 10^{-8}\}$ trên 32/64 tọa độ; chuỗi vòng lặp có $\|g_{t,i}\| \le 10^{-6}$ và tỉ số $R_{t,i} = \sqrt{\hat{v}_{t,i}}/\varepsilon$ | Nghiệm giải tích $x^\star$ đã biết chính xác |
-| **Thí nghiệm nghịch 2** (`quadratic.py`) | Tổng hữu hạn $f_i(x) = \frac{c_i}{2}\|x - x^\star\|_2^2$, $c_i \in \{0.9, 1.1\}$ | Bài toán đẳng hướng $\kappa = 1$, khởi tạo lệch thang $[10^{-2}, 10^2]$, chuỗi chỉ số lô dùng chung | Nghiệm giải tích $x^\star$ và hệ số co lý thuyết $0.1\times$/bước của SGD khi $\eta = 1$ |
+| **Bài toán A** (`quadratic.py`) | $`f(x) = \frac{1}{2}x^\top A x - b^\top x`$, $`A = Q^\top D Q \succ 0`$ | Số điều kiện $`\kappa(A) \in \{1, 10^2, 10^3\}`$; độ lệch đường chéo $`r_{\mathrm{off}} = \lVert A - \mathrm{diag}(A) \rVert_F / \lVert A \rVert_F`$ theo góc xoay Givens $`\theta \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ\}`$ | Giải trực tiếp $`Ax^\star = b`$ bằng `numpy.linalg.solve` (`float64`), kiểm tra phần dư $`\lVert Ax_{\mathrm{ref}} - b \rVert_2`$ |
+| **Bài toán B** (`logistic.py`) | $`f(w) = \frac{1}{n}\sum_{i=1}^n \log(1 + e^{-y_i x_i^\top w}) + \frac{\lambda}{2}\lVert w \rVert_2^2`$ | Độ thưa mục tiêu $`80\%, 95\%`$ (đo trực tiếp tỉ lệ phần tử bằng $`0`$) với $`n = 1000, d = 64, \lambda = 0.01`$ | Tối ưu bằng `scipy.optimize.minimize(..., method="L-BFGS-B")` (`float64`, `gtol=1e-12`), kiểm chứng cận lồi mạnh $`\lVert w_{\mathrm{ref}} - w^\star \rVert_2 \le \lVert \nabla f(w_{\mathrm{ref}}) \rVert_2 / \lambda`$ |
+| **Bài toán C** (`tiny_gradient.py`) | $`f(x) = \frac{1}{2}\sum_{i=1}^d a_i (x_i - x_i^\star)^2`$, $`a_i \in \{1, \delta\}`$ | Độ cong nhỏ $`\delta \in \{10^{-6}, 10^{-8}\}`$ trên 32/64 tọa độ; chuỗi vòng lặp có $`\lvert g_{t,i} \rvert \le 10^{-6}`$ và tỉ số $`R_{t,i} = \sqrt{\hat{v}_{t,i}} / \varepsilon`$ | Nghiệm giải tích $`x^\star`$ đã biết chính xác |
+| **Thí nghiệm nghịch 2** (`quadratic.py`) | Tổng hữu hạn $`f_i(x) = \frac{c_i}{2}\lVert x - x^\star \rVert_2^2`$, $`c_i \in \{0.9, 1.1\}`$ | Bài toán đẳng hướng $`\kappa = 1`$, khởi tạo lệch thang $`[10^{-2}, 10^2]`$, chuỗi chỉ số lô dùng chung | Nghiệm giải tích $`x^\star`$ và hệ số co lý thuyết $`0.1\times`$/bước của SGD khi $`\eta = 1`$ |
 
 ## Cach cai va cach chay
 
@@ -205,10 +208,10 @@ Toàn bộ con số dưới đây đều truy ngược trực tiếp từ thư m
 | Hessian chéo $\kappa = 1000$ (`quad_d64_k1000_ang0`) | `results/tables/decision.csv`, `results/figures/H1_quadratic_diag_error.png` | Hai thuật toán thích nghi theo tọa độ vượt trội GD: **AdaGrad** (`lr=1.0`) `10/10` hội tụ trong TB `22.8` bước (`0.23 ms`); **Adam** `10/10` (`122.6` bước, `1.50 ms`); RMSProp `4/10` (`1328.3` bước); GD `0/10` (`2000.0` bước, `med_err = 3.68e-03`) |
 | Thí nghiệm nghịch 1 — Hessian xoay $45^\circ$ (`r_off = 0.7026`) | `results/tables/decision.csv`, `results/figures/H2_hessian_rotation_trajectory.png` | **Adam** chậm đi ~8.4 lần (từ `122.6` lên `1024.7` bước, `18.62 ms`) nhưng vẫn là phương án duy nhất đạt `10/10`; **AdaGrad** tụt từ `10/10` xuống `0/10` (`med_err = 1.87e-02`); **GD** giữ nguyên `med_err = 3.68e-03` (bất biến dưới phép xoay trực giao) |
 | Dữ liệu thưa 95% (`logit_n1000_d64_sp95`, `actual_sp = 0.9494`) | `results/tables/decision.csv`, `results/figures/H4_logistic_sparsity.png` | Trên chế độ toàn lô chính quy hóa $\ell_2$: **GD** (bước học theo độ cong) `10/10` (`10.7` bước, `0.47 ms`); **AdaGrad** `10/10` (`23.5` bước, `1.07 ms`); **Adam** `10/10` (`122.9` bước, `4.10 ms`); RMSProp `0/10` (`2000.0` bước, `med_err = 4.87e-03`) |
-| Gradient nhỏ kéo dài ($\delta = 10^{-8}$) & độ nhạy $\varepsilon$ | `results/tables/decision.csv`, `results/tables/epsilon_summary.csv`, `results/figures/H5_epsilon_sensitivity.png`, `results/figures/H6_tiny_gradient.png` | Với $\varepsilon = 10^{-8}$: **Adam** `10/10` (`121.9` bước, `1.40 ms`) và **RMSProp** `10/10` (`899.0` bước, `7.01 ms`), còn AdaGrad & GD `0/10`. Khi tăng $\varepsilon$ lên $10^{-6}$ hoặc $10^{-4}$ ($\sqrt{\hat{v}_{t,i}} \ll \varepsilon$), cả Adam lẫn RMSProp đều giảm về `0/10` (Adam có `med_err = 0.666` tại $\varepsilon = 10^{-4}$) |
+| Gradient nhỏ kéo dài ($\delta = 10^{-8}$) & độ nhạy $\varepsilon$ | `results/tables/decision.csv`, `results/tables/epsilon_summary.csv`, `results/figures/H5_epsilon_sensitivity.png`, `results/figures/H6_tiny_gradient.png` | Với $\varepsilon = 10^{-8}$: **Adam** `10/10` (`121.9` bước, `1.40 ms`) và **RMSProp** `10/10` (`899.0` bước, `7.01 ms`), còn AdaGrad & GD `0/10`. Khi tăng $\varepsilon$ lên $10^{-6}$ hoặc $10^{-4}$ ($`\sqrt{\hat{v}_{t,i}} \ll \varepsilon`$), cả Adam lẫn RMSProp đều giảm về `0/10` (Adam có `med_err = 0.666` tại $\varepsilon = 10^{-4}$) |
 | Thí nghiệm nghịch 2 — Ca đẳng hướng (`sgd_ce_d64`, $\kappa = 1$) | `results/tables/decision.csv`, `results/tables/bootstrap_adam_sgd.csv`, `results/figures/H8_bootstrap_adam_sgd.png` | **SGD** thắng áp đảo: `10/10` hội tụ sau TB `3.9` bước (`0.10 ms`, `med_err = 1.00e-04`), trong khi **Adam** cần `951.9` bước (`16.90 ms`) — chậm hơn ~244 lần về số bước (chênh lệch ghép cặp $\bar{D} = +948.0$ bước, CI bootstrap 95% `[945.5, 950.6]`); AdaGrad & RMSProp `0/10` |
 | Độ ổn định tổng thể & bộ nhớ đỉnh TB (11 cấu hình) | `results/tables/pros_cons.csv`, `results/figures/H3_error_vs_time.png` | **Adam** là thuật toán duy nhất hội tụ `100.00%` (TB `405.2` bước, `9.680 ms`), tiếp theo AdaGrad `55.45%`, SGD/GD `45.45%`, RMSProp `35.45%`. Bộ nhớ đỉnh TB: SGD `7.75 KB` < AdaGrad `9.34 KB` < RMSProp `9.63 KB` < Adam `12.06 KB` (khớp số vector trạng thái `1, 2, 2, 3`) |
-| Độ dốc log–log chi phí theo chiều $d \in \{64, 128, 256, 512\}$ | `results/tables/complexity_slopes.csv`, `results/figures/H7_complexity_loglog.png` | Bộ nhớ trạng thái lý thuyết $\hat{p} = 1.00$ ($R^2 = 1.000$, khớp $O(d)$); bộ nhớ đỉnh thực đo $\hat{p} \approx 0.78\text{–}0.85$ ($R^2 > 0.995$); bộ nhớ dữ liệu lõi $\hat{p} = 1.99$ ($R^2 = 1.000$, khớp $O(d^2)$); thời gian mỗi bước $\hat{p} \approx 0.58\text{–}0.61$ (riêng tính gradient $\hat{p} = 1.20$, $R^2 = 0.984$) |
+| Độ dốc log–log chi phí theo chiều $d \in \{64, 128, 256, 512\}$ | `results/tables/complexity_slopes.csv`, `results/figures/H7_complexity_loglog.png` | Bộ nhớ trạng thái lý thuyết $\hat{p} = 1.00$ ($R^2 = 1.000$, khớp $O(d)$); bộ nhớ đỉnh thực đo $`\hat{p} \approx 0.78\text{--}0.85`$ ($R^2 > 0.995$); bộ nhớ dữ liệu lõi $\hat{p} = 1.99$ ($R^2 = 1.000$, khớp $O(d^2)$); thời gian mỗi bước $`\hat{p} \approx 0.58\text{--}0.61`$ (riêng tính gradient $\hat{p} = 1.20$, $R^2 = 0.984$) |
 
 ## Han che da biet
 
